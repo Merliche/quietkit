@@ -1,0 +1,3095 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuietKit — Le silence, enfin.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"></noscript>
+<style>
+:root {
+  --noir:#0a0a0a; --blanc:#f5f2ee; --orange:#E85D26;
+  --teal:#1B6B6B; --jaune:#F2B705; --rouge:#C0392B;
+  --gris:#1e1e1e; --gris2:#2a2a2a; --gris-clair:#e8e4de;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--blanc);color:var(--noir);font-family:'DM Sans',system-ui,-apple-system,sans-serif;overflow-x:hidden;cursor:none;}
+
+/* CURSOR */
+.cursor{width:10px;height:10px;background:var(--orange);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+.cursor-ring{width:38px;height:38px;border:1.5px solid var(--orange);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:0.45;}
+
+/* INTRO */
+#intro{position:fixed;inset:0;z-index:1000;background:var(--noir);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity 0.8s ease,visibility 0.8s;}
+#intro.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+.intro-logo{font-family:'Bebas Neue',sans-serif;font-size:72px;letter-spacing:8px;color:var(--blanc);}
+.intro-logo span{color:var(--orange);}
+.intro-bar{width:200px;height:2px;background:var(--gris2);overflow:hidden;}
+.intro-fill{height:100%;background:var(--orange);animation:fillBar 2s ease forwards;}
+@keyframes fillBar{from{width:0}to{width:100%}}
+.intro-sub{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.3);}
+
+/* CHATBOT */
+#chatbot{position:fixed;bottom:28px;right:28px;z-index:400;}
+.chat-fab{width:58px;height:58px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:none;box-shadow:0 8px 24px rgba(232,93,38,0.4);transition:transform 0.2s,box-shadow 0.2s;border:none;}
+.chat-fab:hover{transform:scale(1.1);box-shadow:0 12px 32px rgba(232,93,38,0.5);}
+.chat-badge{position:absolute;top:-3px;right:-3px;width:20px;height:20px;background:var(--jaune);border-radius:50%;font-size:11px;font-weight:700;color:var(--noir);display:flex;align-items:center;justify-content:center;}
+.chat-window{position:absolute;bottom:74px;right:0;width:420px;background:var(--noir);box-shadow:0 20px 60px rgba(0,0,0,0.5);display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,0.06);}
+.chat-window.open{display:flex;animation:slideUp 0.25s ease;}
+.chat-head{background:linear-gradient(135deg,var(--orange),#c44a1c);padding:16px 20px;display:flex;align-items:center;gap:10px;}
+.chat-av{width:36px;height:36px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.chat-head-text{font-size:14px;font-weight:700;color:white;letter-spacing:0.3px;}
+.chat-head-sub{font-size:10px;opacity:0.85;color:white;letter-spacing:0.5px;}
+.chat-online{width:7px;height:7px;background:#4ade80;border-radius:50%;margin-left:auto;animation:pulse 2s infinite;}
+.chat-close-btn{background:none;border:none;color:white;font-size:18px;cursor:none;opacity:0.7;transition:opacity 0.2s;margin-left:8px;}
+.chat-close-btn:hover{opacity:1;}
+.chat-model-badge{background:rgba(255,255,255,0.15);color:white;padding:2px 8px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;border-radius:0;margin-left:8px;}
+.chat-msgs{padding:20px;height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:var(--orange) transparent;}
+.chat-msgs::-webkit-scrollbar{width:3px;}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--orange);border-radius:2px;}
+.cmsg{display:flex;gap:8px;align-items:flex-start;animation:slideUp 0.3s ease;}
+.cmsg-bot .cbubble{background:var(--gris2);padding:11px 15px;font-size:13px;line-height:1.6;border-radius:0 10px 10px 10px;color:white;max-width:85%;}
+.cmsg-user{flex-direction:row-reverse;}
+.cmsg-user .cbubble{background:linear-gradient(135deg,var(--orange),#c44a1c);padding:11px 15px;font-size:13px;line-height:1.6;border-radius:10px 0 10px 10px;color:white;max-width:85%;}
+.cmsg-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px;}
+.cmsg-bot .cmsg-av{background:var(--gris2);}
+.cmsg-user .cmsg-av{background:var(--orange);}
+.chat-typing-dots{display:flex;gap:4px;padding:11px 15px;background:var(--gris2);border-radius:0 10px 10px 10px;width:fit-content;}
+.ctd{width:5px;height:5px;background:#666;border-radius:50%;animation:td 1.1s infinite;}
+.ctd:nth-child(2){animation-delay:0.18s}.ctd:nth-child(3){animation-delay:0.36s}
+@keyframes td{0%,100%{transform:translateY(0);opacity:0.4}50%{transform:translateY(-4px);opacity:1}}
+.chat-input-row{display:flex;border-top:1px solid rgba(255,255,255,0.07);}
+.chat-input{flex:1;background:var(--gris);border:none;color:white;padding:14px 16px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;}
+.chat-input::placeholder{opacity:0.35;}
+.chat-send{background:var(--orange);border:none;color:white;padding:14px 20px;font-size:18px;cursor:none;transition:background 0.2s;font-weight:700;}
+.chat-send:hover{background:var(--jaune);color:var(--noir);}
+.chat-quick-btns{padding:10px 16px 12px;display:flex;flex-wrap:wrap;gap:6px;background:rgba(255,255,255,0.02);border-top:1px solid rgba(255,255,255,0.05);}
+.cqbtn{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);color:white;padding:6px 13px;font-size:11px;letter-spacing:0.5px;cursor:none;transition:all 0.2s;border-radius:2px;}
+.cqbtn:hover{background:var(--orange);border-color:var(--orange);}
+.chat-footer-hint{padding:8px 16px;font-size:9px;color:rgba(255,255,255,0.2);text-align:center;letter-spacing:1px;text-transform:uppercase;border-top:1px solid rgba(255,255,255,0.04);}
+.cbubble code{background:rgba(255,255,255,0.1);padding:2px 5px;font-family:monospace;font-size:11px;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;padding:16px 48px;display:flex;justify-content:space-between;align-items:center;background:rgba(245,242,238,0.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,0,0,0.06);transition:padding 0.3s;}
+nav.scrolled{padding:10px 48px;}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;color:var(--noir);text-decoration:none;}
+.nav-logo span{color:var(--orange);}
+.nav-links{display:flex;gap:28px;list-style:none;}
+.nav-links a{font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;color:var(--noir);opacity:0.5;transition:opacity 0.2s;}
+.nav-links a:hover{opacity:1;}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.cart-btn{width:40px;height:40px;border:1.5px solid var(--noir);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:none;position:relative;transition:all 0.2s;background:transparent;}
+.cart-btn:hover{background:var(--noir);color:var(--blanc);}
+.cart-count{position:absolute;top:-6px;right:-6px;width:18px;height:18px;background:var(--orange);border-radius:50%;font-size:10px;font-weight:700;color:white;display:flex;align-items:center;justify-content:center;}
+.nav-cta{background:var(--noir);color:var(--blanc);padding:10px 24px;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;border:none;cursor:none;transition:all 0.2s;}
+.nav-cta:hover{background:var(--orange);}
+
+/* HERO */
+.hero{
+  background:var(--blanc);position:relative;overflow:hidden;
+}
+
+/* ── HERO PARTIE 1 : INTRO CENTRÉE ── */
+.hero-top{ display:none; }
+
+.hero-bottom{ display:flex; flex-direction:column; }
+
+.hero-left{
+  padding:140px 80px 80px;
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  background:var(--blanc);
+  position:relative; z-index:2;
+  border-bottom:3px solid var(--orange);
+}
+
+/* Éléments déco flottants */
+.hero-deco{
+  position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0;
+}
+.deco-circle{
+  position:absolute; border-radius:50%;
+  border:1px solid rgba(232,93,38,0.12);
+}
+.deco-circle:nth-child(1){width:600px;height:600px;top:-200px;right:-150px;}
+.deco-circle:nth-child(2){width:400px;height:400px;top:-50px;right:50px;border-color:rgba(27,107,107,0.1);}
+.deco-circle:nth-child(3){width:200px;height:200px;bottom:60px;left:-60px;border-color:rgba(242,183,5,0.15);}
+.deco-dot{
+  position:absolute; border-radius:50%; background:var(--orange); opacity:0.08;
+}
+.deco-dot:nth-child(4){width:12px;height:12px;top:180px;left:15%;}
+.deco-dot:nth-child(5){width:7px;height:7px;top:260px;left:8%;background:var(--teal);opacity:0.15;}
+.deco-dot:nth-child(6){width:9px;height:9px;bottom:120px;right:12%;}
+.deco-line{
+  position:absolute; background:rgba(232,93,38,0.06);
+}
+.deco-line:nth-child(7){width:1px;height:160px;top:0;left:50%;transform:translateX(-50%);}
+.deco-line:nth-child(8){width:80px;height:1px;top:90px;left:calc(50% - 40px);}
+
+.hero-tag{
+  display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--orange);font-weight:500;margin-bottom:28px;
+  position:relative;z-index:2;
+}
+.hero-tag::before{content:'';width:28px;height:1px;background:var(--orange);}
+.hero-tag::after{content:'';width:28px;height:1px;background:var(--orange);}
+
+/* NOISE METER */
+.noise-meter{
+  display:inline-flex;align-items:center;gap:12px;margin-bottom:32px;
+  padding:12px 20px;background:rgba(232,93,38,0.07);border-left:3px solid var(--orange);
+  position:relative;z-index:2;
+}
+.nm-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:0.55;}
+.nm-bars{display:flex;gap:3px;align-items:flex-end;}
+.nm-bar{width:4px;background:var(--orange);border-radius:2px;animation:nmPulse 0.8s ease-in-out infinite;}
+.nm-bar:nth-child(1){height:8px;animation-delay:0s}.nm-bar:nth-child(2){height:14px;animation-delay:0.1s}.nm-bar:nth-child(3){height:20px;animation-delay:0.2s}.nm-bar:nth-child(4){height:12px;animation-delay:0.3s}.nm-bar:nth-child(5){height:18px;animation-delay:0.4s}.nm-bar:nth-child(6){height:24px;animation-delay:0.15s}.nm-bar:nth-child(7){height:10px;animation-delay:0.25s}
+@keyframes nmPulse{0%,100%{transform:scaleY(0.4)}50%{transform:scaleY(1)}}
+.nm-db{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--orange);margin-left:4px;}
+.nm-status{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--orange);opacity:0.7;}
+
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(120px,17.5vw,280px);
+  line-height:0.82;letter-spacing:-3px;
+  margin-bottom:32px;
+  position:relative;z-index:2;
+}
+.hero-title .accent{color:var(--orange);}
+.hero-title .italic{
+  font-family:'DM Serif Display',serif;font-style:italic;
+  font-size:clamp(88px,13vw,208px);color:var(--teal);
+  display:block;
+}
+.hero-sub{
+  font-size:18px;line-height:1.8;color:#666;
+  max-width:520px;margin-bottom:36px;font-weight:300;
+  position:relative;z-index:2;
+}
+.hero-btns{display:flex;gap:14px;align-items:center;margin-bottom:40px;position:relative;z-index:2;}
+.btn-primary{background:var(--orange);color:white;padding:16px 36px;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;border:none;cursor:none;transition:all 0.25s;text-decoration:none;display:inline-block;}
+.btn-primary:hover{background:var(--noir);transform:translateY(-2px);}
+.btn-ghost{color:var(--noir);font-size:12px;font-weight:500;letter-spacing:1px;text-transform:uppercase;text-decoration:none;display:flex;align-items:center;gap:8px;opacity:0.5;transition:opacity 0.2s;}
+.btn-ghost:hover{opacity:1;}
+.btn-ghost::after{content:'→';}
+.trust-row{display:flex;gap:24px;position:relative;z-index:2;}
+.tbadge{display:flex;align-items:center;gap:6px;font-size:11px;opacity:0.5;}
+
+/* ── HERO PARTIE 2 : CHATBOT PLEINE LARGEUR ── */
+.hero-right{
+  background:var(--noir);
+  display:flex; flex-direction:row;
+  position:relative; overflow:hidden;
+  width:100%; min-height:400px;
+}
+canvas#waveCanvas{display:none;}
+
+/* PANNEAU GAUCHE ORANGE */
+.hc-side{
+  width:340px; flex-shrink:0;
+  background:var(--orange);
+  padding:48px 40px;
+  display:flex;flex-direction:column;justify-content:center; gap:18px;
+}
+.hc-side-title{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px;color:white;line-height:1.1;}
+.hc-side-sub{font-size:13px;color:rgba(255,255,255,0.85);line-height:1.7;}
+.hc-side-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.18);padding:8px 16px;
+  font-size:11px;letter-spacing:1px;text-transform:uppercase;color:white;width:fit-content;
+}
+.hc-side-stats{display:flex;flex-direction:column;gap:10px;margin-top:4px;}
+.hc-side-stat{display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,0.85);}
+.hc-side-stat span{font-family:'Bebas Neue',sans-serif;font-size:22px;color:white;}
+
+/* CHAT ZONE SOMBRE */
+.hero-chat{
+  position:relative;z-index:2; flex:1;
+  display:flex;flex-direction:column;
+}
+.hc-header{
+  background:var(--orange);padding:24px 28px;
+  display:flex;align-items:center;gap:14px;
+  flex-shrink:0;
+}
+.hc-av{width:36px;height:36px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.hc-title{font-size:15px;font-weight:700;color:white;letter-spacing:0.3px;}
+.hc-sub{font-size:11px;opacity:0.8;color:white;letter-spacing:0.5px;}
+.hc-dot{width:7px;height:7px;background:#4ade80;border-radius:50%;margin-left:auto;animation:pulse 2s infinite;}
+/* Thin orange progress bar at top */
+.hc-progress{height:2px;background:rgba(255,255,255,0.15);}
+.hc-progress-fill{height:100%;background:var(--jaune);width:0%;transition:width 0.6s ease;}
+.hc-msgs{
+  background:rgba(255,255,255,0.04);
+  padding:20px;
+  flex:1;
+  overflow-y:auto;
+  display:flex;flex-direction:column;gap:10px;
+}
+.hc-msgs::-webkit-scrollbar{width:2px;}
+.hc-msgs::-webkit-scrollbar-thumb{background:var(--orange);}
+.hc-msg{display:flex;gap:6px;align-items:flex-start;animation:slideUp 0.3s ease;}
+.hc-msg.bot .hc-bubble{
+  background:var(--gris2);padding:10px 14px;font-size:13px;line-height:1.5;
+  border-radius:0 8px 8px 8px;color:white;max-width:88%;
+}
+.hc-msg.user{flex-direction:row-reverse;}
+.hc-msg.user .hc-bubble{
+  background:var(--orange);padding:10px 14px;font-size:13px;line-height:1.5;
+  border-radius:8px 0 8px 8px;color:white;max-width:88%;
+}
+.hc-av-sm{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px;}
+.hc-msg.bot .hc-av-sm{background:var(--gris2);}
+.hc-msg.user .hc-av-sm{background:var(--orange);}
+/* Quick buttons */
+.hc-quick{
+  padding:12px 20px;display:flex;gap:8px;
+  background:rgba(255,255,255,0.04);
+  overflow-x:auto;flex-wrap:wrap;
+  border-top:1px solid rgba(255,255,255,0.07);
+}
+.hc-quick::-webkit-scrollbar{display:none;}
+.hc-qbtn{
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+  color:white;padding:8px 14px;font-size:11px;letter-spacing:0.5px;
+  cursor:none;transition:all 0.18s;white-space:nowrap;flex-shrink:0;
+}
+.hc-qbtn:hover{background:var(--orange);border-color:var(--orange);color:white;}
+.hc-input-row{display:flex;background:rgba(255,255,255,0.05);border-top:1px solid rgba(255,255,255,0.08);}
+.hc-input{
+  flex:1;background:transparent;border:none;color:white;
+  padding:16px 20px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;
+}
+.hc-input::placeholder{color:rgba(255,255,255,0.3);opacity:1;}
+.hc-send{
+  background:var(--orange);border:none;color:white;
+  padding:16px 24px;font-size:18px;cursor:none;transition:background 0.2s;
+  font-weight:600;
+}
+.hc-send:hover{background:var(--jaune);color:var(--noir);}
+
+.live-stock{position:absolute;bottom:80px;right:16px;background:rgba(232,93,38,0.15);border:1px solid rgba(232,93,38,0.4);padding:7px 14px;display:flex;align-items:center;gap:7px;color:white;font-size:10px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;z-index:3;}
+.live-dot{width:7px;height:7px;background:var(--orange);border-radius:50%;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* STATS */
+.stats-bar{background:var(--noir);color:var(--blanc);padding:28px 48px;display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--orange);}
+.stat-item{text-align:center;padding:12px;border-right:1px solid rgba(255,255,255,0.05);}
+.stat-item:last-child{border-right:none;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:46px;color:var(--orange);line-height:1;}
+.stat-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:0.35;margin-top:4px;}
+
+/* MARQUEE */
+.marquee-section{background:var(--orange);padding:16px 0;overflow:hidden;}
+.marquee-track{display:flex;gap:48px;white-space:nowrap;animation:marquee 22s linear infinite;flex-shrink:0;}
+.marquee-item{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:3px;color:white;display:flex;align-items:center;gap:24px;}
+.marquee-item::after{content:'◆';opacity:0.4;font-size:11px;}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTION COMMON */
+.section-header{text-align:center;margin-bottom:56px;}
+.section-tag{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--orange);font-weight:500;margin-bottom:12px;display:block;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,5vw,68px);line-height:0.95;letter-spacing:-1px;}
+.section-title em{font-family:'DM Serif Display',serif;font-style:italic;color:var(--teal);}
+
+/* VIDEO TUTORIALS */
+.videos-section{padding:100px 48px;background:var(--noir);color:var(--blanc);}
+.videos-section .section-title{color:var(--blanc);}
+.videos-section .section-title em{color:var(--jaune);}
+.videos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px;}
+.video-card{cursor:none;position:relative;overflow:hidden;background:var(--gris);}
+.video-thumb{width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.video-thumb-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:72px;opacity:0.12;}
+.video-duration{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.8);color:white;padding:2px 8px;font-size:10px;letter-spacing:1px;}
+.video-play{width:52px;height:52px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;z-index:2;transition:all 0.25s;}
+.video-card:hover .video-play{transform:scale(1.12);background:var(--jaune);color:var(--noir);}
+.video-info{padding:18px;}
+.video-cat{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--orange);margin-bottom:6px;}
+.video-title{font-size:14px;font-weight:600;line-height:1.4;margin-bottom:8px;}
+.video-desc{font-size:11px;opacity:0.45;line-height:1.5;}
+
+/* VIDEO MODAL */
+#videoModal{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,0.92);display:none;align-items:center;justify-content:center;}
+#videoModal.open{display:flex;}
+.video-modal-inner{background:var(--noir);max-width:800px;width:90%;position:relative;}
+.video-modal-close{position:absolute;top:-40px;right:0;background:none;border:none;color:white;font-size:28px;cursor:none;opacity:0.7;}
+.video-modal-close:hover{opacity:1;}
+.video-fake{width:100%;aspect-ratio:16/9;background:var(--gris);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;}
+.video-fake-icon{font-size:80px;}
+.video-fake-text{font-size:14px;opacity:0.5;letter-spacing:1px;}
+.video-modal-info{padding:24px;}
+.video-modal-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;color:white;margin-bottom:8px;}
+.video-modal-desc{font-size:13px;color:white;opacity:0.6;line-height:1.7;}
+
+/* QUIZ SECTION */
+.quiz-section{padding:100px 48px;background:var(--blanc);}
+.quiz-layout{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;}
+.quiz-side-info{padding-top:12px;}
+.quiz-side-title{font-family:'Bebas Neue',sans-serif;font-size:52px;line-height:0.95;letter-spacing:-1px;margin-bottom:20px;}
+.quiz-side-title em{font-family:'DM Serif Display',serif;font-style:italic;color:var(--teal);}
+.quiz-side-desc{font-size:14px;line-height:1.8;color:#555;margin-bottom:32px;}
+.quiz-features{display:flex;flex-direction:column;gap:14px;}
+.qf-item{display:flex;align-items:center;gap:12px;font-size:13px;}
+.qf-icon{width:34px;height:34px;background:rgba(232,93,38,0.1);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+
+.quiz-container{background:var(--noir);overflow:hidden;}
+.quiz-top{background:var(--orange);padding:16px 24px;display:flex;align-items:center;gap:10px;}
+.quiz-av{width:32px;height:32px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.quiz-top-text{font-size:13px;font-weight:600;color:white;}
+.quiz-top-sub{font-size:10px;opacity:0.8;color:white;}
+.quiz-progress-wrap{padding:4px 24px;}
+.progress-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:5px;}
+.pbar{height:2px;background:var(--gris2);}
+.pbar-fill{height:100%;background:var(--orange);transition:width 0.5s ease;}
+.quiz-msgs{padding:24px;height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;}
+.msg{display:flex;gap:8px;align-items:flex-start;animation:slideUp 0.3s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-bot .bubble{background:var(--gris2);padding:11px 14px;font-size:13px;line-height:1.55;border-radius:0 8px 8px 8px;color:white;max-width:84%;}
+.msg-user{flex-direction:row-reverse;}
+.msg-user .bubble{background:var(--orange);padding:11px 14px;font-size:13px;line-height:1.55;border-radius:8px 0 8px 8px;color:white;max-width:84%;}
+.msg-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:2px;}
+.msg-bot .msg-av{background:var(--gris2);}
+.msg-user .msg-av{background:var(--orange);}
+.typing-row{display:flex;gap:8px;align-items:flex-start;}
+.typing-bubbles{display:flex;gap:4px;padding:11px 14px;background:var(--gris2);border-radius:0 8px 8px 8px;}
+.tdot{width:5px;height:5px;background:#666;border-radius:50%;animation:td 1.1s infinite;}
+.tdot:nth-child(2){animation-delay:0.18s}.tdot:nth-child(3){animation-delay:0.36s}
+.quiz-opts{padding:0 24px 24px;display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.qopt{background:var(--gris2);border:1.5px solid transparent;color:white;padding:11px 14px;font-size:12px;font-weight:500;cursor:none;transition:all 0.2s;text-align:left;display:flex;align-items:center;gap:8px;}
+.qopt:hover{border-color:var(--orange);background:rgba(232,93,38,0.16);transform:translateX(4px);}
+.qopt-icon{font-size:16px;}
+.quiz-result-box{padding:24px;display:none;}
+.rbox{background:linear-gradient(135deg,#1B4A4A,#0d2e2e);padding:28px;}
+.r-badge{display:inline-block;background:var(--orange);color:white;padding:3px 10px;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;}
+.r-name{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:2px;color:white;margin-bottom:6px;}
+.r-desc{font-size:12px;opacity:0.72;line-height:1.65;color:white;margin-bottom:18px;}
+.r-tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px;}
+.rtag{background:rgba(255,255,255,0.1);color:white;padding:4px 10px;font-size:10px;letter-spacing:1px;text-transform:uppercase;}
+.r-price-row{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;}
+.r-price{font-family:'Bebas Neue',sans-serif;font-size:50px;color:var(--jaune);line-height:1;}
+.r-old{font-size:20px;opacity:0.4;text-decoration:line-through;color:white;}
+.r-sub{font-size:10px;opacity:0.45;letter-spacing:1px;color:white;margin-bottom:20px;}
+.btn-r{background:var(--orange);color:white;padding:13px 28px;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border:none;cursor:none;width:100%;transition:all 0.2s;}
+.btn-r:hover{background:var(--jaune);color:var(--noir);}
+
+/* KITS */
+.kits-section{padding:100px 48px;background:var(--noir);color:var(--blanc);}
+.kits-section .section-title{color:var(--blanc);}
+.kits-section .section-title em{color:var(--jaune);}
+.kits-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:56px;}
+.kit-card{background:var(--gris);padding:32px 24px;transition:all 0.3s;cursor:none;position:relative;overflow:hidden;}
+.kit-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;transform:scaleX(0);transition:transform 0.3s;}
+.kit-card:nth-child(1)::before{background:var(--orange);}
+.kit-card:nth-child(2)::before{background:var(--teal);}
+.kit-card:nth-child(3)::before{background:var(--jaune);}
+.kit-card:nth-child(4)::before{background:var(--rouge);}
+.kit-card:nth-child(5){background:linear-gradient(135deg,#1a3a3a,#0d2020);}
+.kit-card:nth-child(5)::before{background:var(--teal);}
+.kit-card:hover::before{transform:scaleX(1);}
+.kit-card:hover{transform:translateY(-5px);}
+.kit-popular{position:absolute;top:14px;right:14px;background:var(--orange);color:white;padding:2px 9px;font-size:8px;letter-spacing:2px;text-transform:uppercase;}
+.kit-icon-big{font-size:40px;margin-bottom:16px;display:block;}
+.kit-name{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin-bottom:8px;}
+.kit-desc{font-size:11px;line-height:1.65;opacity:0.45;margin-bottom:18px;}
+.kit-items{list-style:none;margin-bottom:24px;}
+.kit-items li{font-size:10px;opacity:0.4;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:7px;}
+.kit-items li::before{content:'—';color:var(--orange);font-size:9px;}
+.kit-footer{display:flex;align-items:flex-end;justify-content:space-between;}
+.kit-price{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--jaune);}
+.kit-price span{font-size:12px;opacity:0.4;font-family:'DM Sans',sans-serif;}
+.kit-btn{background:transparent;border:1px solid rgba(255,255,255,0.18);color:white;padding:7px 14px;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:none;transition:all 0.2s;}
+.kit-btn:hover{background:var(--orange);border-color:var(--orange);}
+
+/* CUSTOM KIT BUILDER */
+.builder-section{padding:100px 48px;background:var(--blanc);}
+.builder-layout{display:grid;grid-template-columns:1fr 380px;gap:48px;margin-top:56px;}
+.builder-products{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.product-tile{background:var(--gris-clair);padding:20px;cursor:none;transition:all 0.2s;position:relative;border:2px solid transparent;}
+.product-tile.selected{border-color:var(--orange);background:rgba(232,93,38,0.06);}
+.product-tile:hover{border-color:rgba(232,93,38,0.4);}
+.pt-icon{font-size:32px;margin-bottom:10px;display:block;}
+.pt-name{font-size:14px;font-weight:600;margin-bottom:4px;}
+.pt-desc{font-size:11px;opacity:0.5;line-height:1.5;margin-bottom:12px;}
+.pt-price{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--orange);}
+.pt-check{position:absolute;top:12px;right:12px;width:22px;height:22px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;opacity:0;transition:opacity 0.2s;}
+.product-tile.selected .pt-check{opacity:1;}
+
+.builder-summary{background:var(--noir);color:var(--blanc);padding:32px;height:fit-content;position:sticky;top:90px;}
+.summary-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;margin-bottom:20px;color:var(--blanc);}
+.summary-empty{text-align:center;padding:40px 20px;opacity:0.3;}
+.summary-empty-icon{font-size:40px;margin-bottom:10px;}
+.summary-items{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.si{display:flex;align-items:center;gap:10px;padding:10px;background:var(--gris);}
+.si-icon{font-size:20px;}
+.si-name{font-size:12px;font-weight:500;flex:1;}
+.si-price{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--jaune);}
+.si-remove{background:none;border:none;color:rgba(255,255,255,0.3);cursor:none;font-size:14px;transition:color 0.2s;}
+.si-remove:hover{color:var(--rouge);}
+.summary-divider{height:1px;background:rgba(255,255,255,0.07);margin-bottom:16px;}
+.summary-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.summary-total-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:0.4;}
+.summary-total-price{font-family:'Bebas Neue',sans-serif;font-size:44px;color:var(--jaune);}
+.summary-savings{font-size:11px;color:#4ade80;margin-bottom:20px;}
+.btn-build{background:var(--orange);color:white;padding:14px;width:100%;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border:none;cursor:none;transition:all 0.2s;}
+.btn-build:hover{background:var(--jaune);color:var(--noir);}
+.btn-build:disabled{background:var(--gris2);cursor:not-allowed;opacity:0.5;}
+
+/* INTERACTIVE CITY MAP */
+.city-section{padding:100px 48px;background:var(--gris-clair);}
+.city-layout{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:56px;}
+.city-map-wrap{position:relative;background:var(--noir);aspect-ratio:1;overflow:hidden;}
+canvas#cityMap{width:100%;height:100%;}
+.map-legend{display:flex;flex-direction:column;gap:10px;margin-top:20px;}
+.legend-item{display:flex;align-items:center;gap:10px;font-size:12px;}
+.legend-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.city-info h3{font-family:'DM Serif Display',serif;font-size:36px;line-height:1.2;margin-bottom:16px;}
+.city-info p{font-size:14px;line-height:1.8;color:#555;margin-bottom:24px;}
+.noise-zones{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.nzone{padding:14px;background:white;}
+.nzone-name{font-size:12px;font-weight:600;margin-bottom:4px;}
+.nzone-db{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--orange);}
+.nzone-label{font-size:10px;opacity:0.45;text-transform:uppercase;letter-spacing:1px;}
+
+/* PROOF */
+.proof-section{padding:80px 48px;background:var(--blanc);}
+.proof-inner{display:grid;grid-template-columns:1fr 2fr;gap:56px;align-items:center;}
+.proof-left h2{font-family:'Bebas Neue',sans-serif;font-size:52px;line-height:0.95;letter-spacing:-1px;}
+.proof-left h2 em{font-family:'DM Serif Display',serif;font-style:italic;color:var(--teal);}
+.proof-rating{display:flex;align-items:center;gap:10px;margin-top:16px;}
+.stars{color:var(--jaune);font-size:18px;letter-spacing:2px;}
+.rating-text{font-size:12px;opacity:0.55;}
+.reviews-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.review-card{background:var(--gris-clair);padding:20px;border-left:3px solid transparent;transition:border-color 0.2s;}
+.review-card:hover{border-color:var(--orange);}
+.review-stars{font-size:12px;color:var(--jaune);margin-bottom:8px;}
+.review-text{font-size:13px;line-height:1.65;font-style:italic;opacity:0.75;margin-bottom:14px;}
+.reviewer{display:flex;align-items:center;gap:10px;}
+.reviewer-av{width:32px;height:32px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:14px;}
+.reviewer-name{font-size:12px;font-weight:600;}
+.reviewer-sub{font-size:10px;opacity:0.4;letter-spacing:1px;text-transform:uppercase;}
+
+/* COMPARE */
+.compare-section{padding:100px 48px;background:var(--blanc);}
+.compare-table{margin-top:56px;border:1px solid rgba(0,0,0,0.07);overflow:hidden;}
+.compare-header{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.5fr;background:var(--noir);color:var(--blanc);}
+.compare-col{padding:18px 22px;font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:0.45;}
+.compare-col.hl{background:var(--orange);opacity:1;font-weight:700;}
+.compare-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.5fr;border-bottom:1px solid rgba(0,0,0,0.05);transition:background 0.15s;}
+.compare-row:hover{background:rgba(232,93,38,0.03);}
+.compare-cell{padding:16px 22px;font-size:12px;display:flex;align-items:center;}
+.compare-cell.hl{background:rgba(232,93,38,0.05);font-weight:600;}
+.check{color:#22c55e;font-size:16px;}.cross{color:#ef4444;font-size:16px;}.partial{color:var(--jaune);font-size:12px;}
+
+/* PROCESS */
+.process-section{padding:100px 48px;background:var(--gris-clair);}
+.process-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:56px;}
+.process-step{}
+.step-num{font-family:'Bebas Neue',sans-serif;font-size:88px;line-height:0.8;color:rgba(0,0,0,0.05);margin-bottom:-14px;}
+.step-icon{width:48px;height:48px;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:16px;}
+.step-title{font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:8px;}
+.step-desc{font-size:13px;line-height:1.8;color:#555;}
+
+/* NEWSLETTER */
+.newsletter-section{padding:72px 48px;background:var(--teal);color:white;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;}
+.nl-title{font-family:'Bebas Neue',sans-serif;font-size:48px;line-height:0.95;letter-spacing:-1px;}
+.nl-sub{font-size:13px;opacity:0.65;margin-top:10px;line-height:1.65;}
+.nl-form{display:flex;}
+.nl-input{flex:1;padding:14px 18px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-right:none;color:white;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;}
+.nl-input::placeholder{opacity:0.45;}
+.nl-btn{background:var(--orange);color:white;padding:14px 24px;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;border:none;cursor:none;transition:background 0.2s;white-space:nowrap;}
+.nl-btn:hover{background:var(--jaune);color:var(--noir);}
+
+/* CART */
+#cartDrawer{position:fixed;top:0;right:-420px;bottom:0;width:400px;background:var(--blanc);z-index:500;box-shadow:-8px 0 40px rgba(0,0,0,0.14);transition:right 0.4s cubic-bezier(0.4,0,0.2,1);display:flex;flex-direction:column;}
+#cartDrawer.open{right:0;}
+.cart-head{padding:22px 26px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(0,0,0,0.07);}
+.cart-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;}
+.cart-close{font-size:22px;cursor:none;background:none;border:none;opacity:0.35;transition:opacity 0.2s;}
+.cart-close:hover{opacity:1;}
+.cart-items-wrap{flex:1;overflow-y:auto;padding:22px 26px;}
+.cart-empty{text-align:center;padding:50px 20px;opacity:0.3;}
+.cart-empty-icon{font-size:44px;margin-bottom:10px;}
+.cart-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid rgba(0,0,0,0.05);align-items:center;}
+.cart-item-icon{width:52px;height:52px;background:var(--gris-clair);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.cart-item-name{font-weight:600;font-size:13px;margin-bottom:3px;}
+.cart-item-price{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--orange);}
+.cart-item-remove{margin-left:auto;font-size:16px;cursor:none;opacity:0.25;transition:opacity 0.2s;background:none;border:none;}
+.cart-item-remove:hover{opacity:1;}
+.cart-foot{padding:22px 26px;border-top:1px solid rgba(0,0,0,0.07);}
+.cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.cart-total-lbl{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;opacity:0.45;}
+.cart-total-price{font-family:'Bebas Neue',sans-serif;font-size:32px;}
+.btn-checkout{background:var(--noir);color:white;padding:14px;width:100%;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border:none;cursor:none;transition:background 0.2s;}
+.btn-checkout:hover{background:var(--orange);}
+
+/* OVERLAY */
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:499;opacity:0;visibility:hidden;transition:all 0.3s;}
+#overlay.show{opacity:1;visibility:visible;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--noir);color:white;padding:13px 26px;font-size:13px;font-weight:500;z-index:700;transition:transform 0.4s ease;display:flex;align-items:center;gap:10px;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* FOOTER */
+footer{background:var(--noir);color:var(--blanc);padding:64px 48px 32px;}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:32px;}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:3px;margin-bottom:12px;}
+.footer-logo span{color:var(--orange);}
+.footer-tagline{font-size:12px;opacity:0.3;line-height:1.7;max-width:250px;}
+.footer-socials{display:flex;gap:10px;margin-top:20px;}
+.social-btn{width:36px;height:36px;border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:none;transition:all 0.2s;}
+.social-btn:hover{background:var(--orange);border-color:var(--orange);}
+.footer-col h4{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;opacity:0.28;margin-bottom:16px;}
+.footer-col ul{list-style:none;}
+.footer-col li{margin-bottom:9px;}
+.footer-col a{color:var(--blanc);text-decoration:none;font-size:12px;opacity:0.5;transition:opacity 0.2s;}
+.footer-col a:hover{opacity:1;}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;}
+.footer-copy{font-size:10px;opacity:0.22;}
+.footer-badges{display:flex;gap:14px;}
+.f-badge{font-size:10px;opacity:0.22;display:flex;align-items:center;gap:4px;}
+
+.fade-up{opacity:0;transform:translateY(24px);transition:opacity 0.55s ease,transform 0.55s ease;}
+.fade-up.visible{opacity:1;transform:translateY(0);}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--orange);}
+
+/* ── SCROLL PROGRESS BAR ── */
+#scrollBar{position:fixed;top:0;left:0;height:3px;background:var(--orange);z-index:9999;width:0%;transition:width 0.1s linear;box-shadow:0 0 8px rgba(232,93,38,0.6);}
+
+/* ── DARK MODE ── */
+body.dark{--blanc:#0f0f0f;--noir:#f0ede8;--gris-clair:#1a1a1a;}
+body.dark nav{background:rgba(15,15,15,0.95);}
+body.dark .hero-left{background:#0f0f0f;}
+body.dark .hero-sub{color:#999;}
+body.dark .noise-meter{background:rgba(232,93,38,0.12);}
+.dark-toggle{
+  display:flex;align-items:center;gap:7px;
+  background:transparent;border:1.5px solid rgba(0,0,0,0.15);
+  padding:7px 14px;font-size:11px;font-weight:600;letter-spacing:1px;
+  text-transform:uppercase;cursor:none;transition:all 0.2s;color:var(--noir);
+  font-family:'DM Sans',sans-serif;
+}
+.dark-toggle:hover{background:var(--noir);color:var(--blanc);border-color:var(--noir);}
+body.dark .dark-toggle{border-color:rgba(255,255,255,0.2);color:var(--noir);}
+body.dark .dark-toggle:hover{background:var(--orange);border-color:var(--orange);}
+
+/* ── BACK TO TOP ── */
+#backTop{position:fixed;left:76px;bottom:28px;z-index:400;width:44px;height:44px;background:var(--noir);border:none;color:var(--blanc);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:none;transition:all 0.3s;opacity:0;pointer-events:none;}
+#backTop.visible{opacity:1;pointer-events:all;}
+#backTop:hover{background:var(--orange);}
+
+/* ── FLASH SALE BANNER ── */
+#flashSale{background:var(--rouge);color:white;text-align:center;padding:11px 24px;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:16px;position:relative;z-index:299;}
+#flashSale .close-flash{position:absolute;right:16px;background:none;border:none;color:white;font-size:16px;cursor:none;opacity:0.6;}
+#flashTimer{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--jaune);}
+
+/* ── LIVE VISITORS ── */
+#liveVisitors{position:fixed;left:24px;top:50%;transform:translateY(-50%);z-index:300;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.visitor-chip{background:var(--noir);color:white;padding:8px 14px;font-size:11px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,0.25);animation:slideInLeft 0.4s ease,fadeOut 0.4s ease 3.6s forwards;white-space:nowrap;}
+@keyframes slideInLeft{from{transform:translateX(-120%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fadeOut{to{opacity:0;transform:translateX(-120%)}}
+.visitor-dot{width:6px;height:6px;background:#4ade80;border-radius:50%;flex-shrink:0;}
+
+/* ── BEFORE/AFTER SLIDER ── */
+.before-after-section{padding:100px 48px;background:var(--noir);color:white;}
+.ba-layout{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:56px;}
+.ba-slider-wrap{position:relative;user-select:none;}
+.ba-visual{height:280px;border-radius:0;position:relative;overflow:hidden;background:var(--gris);display:flex;align-items:center;justify-content:center;}
+.ba-before{position:absolute;inset:0;background:linear-gradient(135deg,#3a1a1a,#1a0a0a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+.ba-after{position:absolute;inset:0;background:linear-gradient(135deg,#0a2a2a,#051515);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;clip-path:inset(0 50% 0 0);}
+.ba-label{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;opacity:0.5;text-transform:uppercase;}
+.ba-db-big{font-family:'Bebas Neue',sans-serif;font-size:80px;line-height:1;color:var(--orange);}
+.ba-after .ba-db-big{color:#4ade80;}
+.ba-handle{position:absolute;top:0;bottom:0;left:50%;width:3px;background:white;cursor:ew-resize;z-index:10;transform:translateX(-50%);}
+.ba-handle::before{content:'◀ ▶';position:absolute;top:50%;transform:translate(-50%,-50%);background:white;color:var(--noir);font-size:12px;padding:6px 10px;white-space:nowrap;border-radius:99px;}
+.ba-info{display:flex;flex-direction:column;gap:24px;}
+.ba-info h3{font-family:'Bebas Neue',sans-serif;font-size:48px;line-height:0.9;letter-spacing:-1px;}
+.ba-info h3 em{font-family:'DM Serif Display',serif;font-style:italic;color:var(--teal);}
+.ba-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.ba-stat{padding:16px;background:var(--gris);}
+.ba-stat-val{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--orange);}
+.ba-stat-lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:0.4;margin-top:2px;}
+
+/* ── SOUND SIMULATOR ── */
+.sound-sim-section{padding:100px 48px;background:var(--gris-clair);}
+.sound-sim-wrap{max-width:760px;margin:56px auto 0;}
+.sim-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;margin-bottom:6px;}
+.sim-sub{font-size:13px;opacity:0.55;margin-bottom:28px;}
+.sim-env-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;}
+.sim-env{background:var(--gris-clair);border:1.5px solid rgba(0,0,0,0.1);padding:8px 16px;font-size:12px;cursor:none;transition:all 0.2s;font-weight:500;}
+.sim-env.active,.sim-env:hover{background:var(--orange);border-color:var(--orange);color:white;}
+.sim-kit-select{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+.sim-kit{background:white;border:1.5px solid rgba(0,0,0,0.1);padding:7px 14px;font-size:11px;cursor:none;transition:all 0.2s;letter-spacing:0.5px;}
+.sim-kit.active,.sim-kit:hover{background:var(--teal);border-color:var(--teal);color:white;}
+.sim-meter{background:var(--noir);padding:28px;position:relative;overflow:hidden;}
+.sim-meter-canvas{width:100%;height:80px;display:block;}
+.sim-db-display{display:flex;align-items:flex-end;gap:24px;margin-top:16px;}
+.sim-db-val{font-family:'Bebas Neue',sans-serif;font-size:56px;line-height:1;color:var(--orange);}
+.sim-db-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:0.4;margin-bottom:8px;}
+.sim-reduction{font-family:'Bebas Neue',sans-serif;font-size:32px;color:#4ade80;margin-left:auto;}
+.sim-reduction-label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#4ade80;opacity:0.7;margin-bottom:8px;}
+
+/* ── FAQ ── */
+.faq-section{padding:100px 48px;background:var(--blanc);}
+.faq-wrap{max-width:760px;margin:56px auto 0;}
+.faq-item{border-bottom:1px solid rgba(0,0,0,0.07);overflow:hidden;}
+.faq-q{width:100%;background:none;border:none;text-align:left;padding:22px 0;font-size:15px;font-weight:500;cursor:none;display:flex;align-items:center;justify-content:space-between;gap:16px;font-family:'DM Sans',sans-serif;}
+.faq-q:hover{color:var(--orange);}
+.faq-arrow{font-size:20px;transition:transform 0.3s;flex-shrink:0;color:var(--orange);}
+.faq-item.open .faq-arrow{transform:rotate(45deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height 0.4s ease;font-size:14px;line-height:1.8;color:#555;}
+.faq-item.open .faq-a{max-height:200px;}
+.faq-a-inner{padding:0 0 20px;}
+
+/* ── HEALTH CALCULATOR ── */
+.calc-section{padding:100px 48px;background:var(--teal);color:white;}
+.calc-layout{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;margin-top:56px;}
+.calc-form{display:flex;flex-direction:column;gap:16px;}
+.calc-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:0.7;margin-bottom:4px;}
+.calc-slider{width:100%;-webkit-appearance:none;height:3px;background:rgba(255,255,255,0.2);outline:none;}
+.calc-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:var(--jaune);border-radius:50%;cursor:none;}
+.calc-result{background:rgba(255,255,255,0.1);padding:32px;}
+.calc-result-title{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin-bottom:20px;}
+.calc-metric{margin-bottom:16px;}
+.calc-metric-val{font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--jaune);line-height:1;}
+.calc-metric-lbl{font-size:11px;opacity:0.6;letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+
+/* ── WISHLIST ── */
+.wishlist-btn{position:absolute;top:10px;left:10px;background:rgba(255,255,255,0.1);border:none;color:white;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:none;transition:all 0.2s;border-radius:50%;}
+.wishlist-btn:hover,.wishlist-btn.wished{background:rgba(255,50,80,0.6);}
+.kit-card{position:relative;}
+
+/* ── SOCIAL FEED ── */
+.social-section{padding:80px 48px;background:var(--noir);color:white;}
+.social-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:48px;}
+.social-post{aspect-ratio:1;background:var(--gris);display:flex;align-items:center;justify-content:center;font-size:36px;cursor:none;overflow:hidden;position:relative;transition:transform 0.2s;}
+.social-post:hover{transform:scale(1.03);}
+.social-post:hover .social-overlay{opacity:1;}
+.social-overlay{position:absolute;inset:0;background:rgba(232,93,38,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:0;transition:opacity 0.2s;}
+.social-overlay-name{font-size:11px;font-weight:600;letter-spacing:1px;}
+.social-overlay-loc{font-size:10px;opacity:0.7;}
+
+/* ── API KEY MODAL ── */
+#apiKeyModal{display:none !important;}
+#apiKeyModal.hidden{display:none;}
+.apikey-box{background:var(--noir);border:1px solid rgba(232,93,38,0.4);padding:40px;max-width:440px;width:90%;}
+.apikey-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;color:var(--orange);margin-bottom:16px;}
+.apikey-title{font-family:'Bebas Neue',sans-serif;font-size:32px;color:white;letter-spacing:1px;line-height:1.1;margin-bottom:10px;}
+.apikey-sub{font-size:13px;color:rgba(255,255,255,0.5);line-height:1.7;margin-bottom:24px;}
+.apikey-steps{margin-bottom:24px;display:flex;flex-direction:column;gap:8px;}
+.apikey-step{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:rgba(255,255,255,0.55);line-height:1.5;}
+.apikey-step-num{width:20px;height:20px;background:var(--orange);color:white;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.apikey-input{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:white;padding:14px 16px;font-size:12px;font-family:monospace;outline:none;margin-bottom:10px;letter-spacing:1px;}
+.apikey-input:focus{border-color:var(--orange);}
+.apikey-input::placeholder{color:rgba(255,255,255,0.2);font-family:'DM Sans',sans-serif;letter-spacing:0;}
+.apikey-btn{width:100%;background:var(--orange);color:white;border:none;padding:14px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;margin-bottom:10px;}
+.apikey-btn:hover{background:var(--jaune);color:var(--noir);}
+.apikey-skip{width:100%;background:transparent;color:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.1);padding:10px;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.apikey-skip:hover{color:white;border-color:rgba(255,255,255,0.3);}
+.apikey-hint{font-size:10px;color:rgba(255,255,255,0.2);margin-top:16px;line-height:1.7;text-align:center;}
+.apikey-hint a{color:rgba(232,93,38,0.7);text-decoration:none;}
+.apikey-hint a:hover{color:var(--orange);}
+.apikey-error{font-size:11px;color:#ef4444;margin-bottom:10px;padding:8px 12px;background:rgba(239,68,68,0.1);border-left:2px solid #ef4444;display:none;}
+.apikey-success{font-size:11px;color:#4ade80;margin-bottom:10px;padding:8px 12px;background:rgba(74,222,128,0.1);border-left:2px solid #4ade80;display:none;}
+
+/* ── MODAL GÉNÉRIQUE ── */
+.modal-wrap{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;}
+.modal-wrap.open{display:flex;}
+.modal-box{background:var(--blanc);color:var(--noir);max-width:500px;width:90%;padding:40px;position:relative;}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;font-size:22px;cursor:none;opacity:0.4;}
+
+/* ── AMBIENT SOUND PLAYER ── */
+.ambient-section{padding:80px 48px;background:var(--noir);color:white;}
+.ambient-section .section-title{color:white;}
+.ambient-section .section-title em{color:var(--jaune);}
+.ambient-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px;}
+.ambient-card{background:var(--gris);padding:28px 24px;cursor:none;transition:all 0.3s;position:relative;overflow:hidden;border:2px solid transparent;}
+.ambient-card.playing{border-color:var(--orange);}
+.ambient-card:hover{transform:translateY(-4px);}
+.ambient-card-bg{position:absolute;inset:0;opacity:0;transition:opacity 0.4s;}
+.ambient-card.playing .ambient-card-bg{opacity:1;}
+.ambient-icon{font-size:48px;margin-bottom:16px;display:block;position:relative;z-index:2;}
+.ambient-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:6px;position:relative;z-index:2;}
+.ambient-desc{font-size:11px;opacity:0.5;line-height:1.6;margin-bottom:20px;position:relative;z-index:2;}
+.ambient-controls{display:flex;align-items:center;gap:12px;position:relative;z-index:2;}
+.ambient-play-btn{width:42px;height:42px;background:var(--orange);border:none;color:white;font-size:18px;cursor:none;transition:all 0.2s;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ambient-play-btn:hover{background:var(--jaune);color:var(--noir);}
+.ambient-vol{flex:1;-webkit-appearance:none;height:3px;background:rgba(255,255,255,0.15);outline:none;cursor:none;}
+.ambient-vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--orange);border-radius:50%;cursor:none;}
+.ambient-viz{display:flex;gap:2px;align-items:center;height:28px;margin-left:4px;}
+.amb-bar{width:3px;background:var(--orange);border-radius:2px;transition:height 0.1s;}
+.amb-bar.active{animation:ambPulse 0.4s ease-in-out infinite;}
+@keyframes ambPulse{0%,100%{transform:scaleY(0.3)}50%{transform:scaleY(1)}}
+
+/* ── EQUALIZER ── */
+.eq-section{padding:80px 48px;background:var(--blanc);}
+.eq-wrap{background:var(--noir);padding:40px;margin-top:48px;max-width:900px;margin-left:auto;margin-right:auto;}
+.eq-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:white;margin-bottom:6px;}
+.eq-sub{font-size:11px;opacity:0.4;letter-spacing:1px;color:white;margin-bottom:32px;}
+.eq-bands{display:flex;gap:8px;align-items:flex-end;height:200px;justify-content:center;}
+.eq-band{display:flex;flex-direction:column;align-items:center;gap:8px;width:52px;}
+.eq-slider-wrap{flex:1;display:flex;align-items:center;justify-content:center;width:100%;position:relative;}
+.eq-slider{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:none;appearance:none;width:100%;height:160px;background:rgba(255,255,255,0.08);outline:none;cursor:none;border-radius:2px;}
+.eq-slider::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:14px;background:var(--orange);border-radius:3px;cursor:none;box-shadow:0 0 8px rgba(232,93,38,0.5);}
+.eq-freq{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.35);text-align:center;}
+.eq-val{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--orange);text-align:center;}
+.eq-canvas-wrap{margin-top:24px;background:rgba(255,255,255,0.03);padding:16px;}
+.eq-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+.eq-preset{background:rgba(255,255,255,0.07);border:none;color:white;padding:7px 16px;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:none;transition:background 0.2s;}
+.eq-preset:hover,.eq-preset.active{background:var(--orange);}
+
+/* ── FREQUENCY TEST ── */
+.freq-section{padding:80px 48px;background:var(--teal);color:white;}
+.freq-section .section-title{color:white;}
+.freq-section .section-title em{color:var(--jaune);}
+.freq-test-wrap{max-width:700px;margin:48px auto 0;}
+.freq-test-card{background:rgba(255,255,255,0.08);padding:36px;text-align:center;}
+.freq-display{font-family:'Bebas Neue',sans-serif;font-size:72px;color:var(--jaune);line-height:1;margin-bottom:4px;}
+.freq-hz{font-size:14px;letter-spacing:2px;text-transform:uppercase;opacity:0.6;margin-bottom:24px;}
+.freq-wave-preview{height:60px;margin:0 auto 24px;max-width:400px;}
+.freq-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:24px;}
+.freq-btn{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:white;padding:12px 24px;font-size:13px;font-weight:600;cursor:none;transition:all 0.2s;}
+.freq-btn:hover{background:var(--orange);border-color:var(--orange);}
+.freq-result{padding:16px;background:rgba(255,255,255,0.06);font-size:13px;line-height:1.7;min-height:48px;}
+.freq-progress{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px;}
+.freq-dot{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);}
+.freq-dot.heard{background:#4ade80;border-color:#4ade80;}
+.freq-dot.not-heard{background:var(--rouge);border-color:var(--rouge);}
+.freq-dot.current{background:var(--jaune);border-color:var(--jaune);animation:pulse 1s infinite;}
+
+/* ── DB METER (MIC) ── */
+.mic-section{padding:80px 48px;background:var(--gris-clair);}
+.mic-wrap{max-width:600px;margin:48px auto 0;}
+.mic-meter-box{background:var(--noir);padding:36px;text-align:center;}
+.mic-level{font-family:'Bebas Neue',sans-serif;font-size:88px;color:var(--orange);line-height:1;transition:color 0.3s;}
+.mic-level.safe{color:#4ade80;}
+.mic-level.moderate{color:var(--jaune);}
+.mic-level.danger{color:var(--rouge);}
+.mic-unit{font-size:16px;letter-spacing:3px;text-transform:uppercase;opacity:0.4;color:white;margin-bottom:20px;}
+.mic-bar-wrap{height:12px;background:rgba(255,255,255,0.07);margin:16px 0;overflow:hidden;}
+.mic-bar-fill{height:100%;background:linear-gradient(90deg,#4ade80,var(--jaune),var(--rouge));width:0%;transition:width 0.1s;}
+.mic-status-text{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:white;opacity:0.45;margin-bottom:24px;}
+.mic-start-btn{background:var(--orange);color:white;border:none;padding:14px 36px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:none;transition:all 0.2s;}
+.mic-start-btn:hover{background:var(--jaune);color:var(--noir);}
+.mic-disclaimer{font-size:10px;opacity:0.35;margin-top:12px;line-height:1.6;color:white;}
+.mic-history{display:flex;gap:3px;align-items:flex-end;height:48px;margin:16px 0;}
+.mic-hist-bar{flex:1;background:var(--orange);opacity:0.5;border-radius:2px 2px 0 0;min-height:2px;}
+
+/* ── CURSOR VARIANTS ── */
+body.cursor-wave .cursor{width:16px;height:4px;border-radius:4px;transform:translate(-50%,-50%);}
+body.cursor-headphone .cursor{width:14px;height:14px;background:transparent;border:2.5px solid var(--orange);}
+body.cursor-mute .cursor{background:var(--teal);}
+
+/* ── PARTICLE CANVAS ── */
+#particleCanvas{position:fixed;inset:0;pointer-events:none;z-index:998;opacity:0;}
+#particleCanvas.active{opacity:1;}
+
+/* ── LOADING WAVE ── */
+#intro .wave-loader{width:280px;height:50px;margin:0 auto;}
+
+/* ── EASTER EGG SILENCE ── */
+#silenceEgg{position:fixed;inset:0;z-index:2000;background:black;display:none;align-items:center;justify-content:center;flex-direction:column;gap:24px;}
+#silenceEgg.active{display:flex;}
+.egg-text{font-family:'DM Serif Display',serif;font-style:italic;font-size:clamp(40px,8vw,96px);color:white;opacity:0;transition:opacity 2s;}
+#silenceEgg.active .egg-text{opacity:1;}
+.egg-sub{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,0.25);opacity:0;transition:opacity 2s 1s;}
+#silenceEgg.active .egg-sub{opacity:1;}
+.egg-close{position:absolute;bottom:32px;background:none;border:1px solid rgba(255,255,255,0.2);color:white;padding:10px 28px;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:none;opacity:0;transition:opacity 2s 2s;}
+#silenceEgg.active .egg-close{opacity:1;}
+
+/* ── UPSELL / BUNDLE ── */
+.upsell-banner{background:linear-gradient(135deg,#1a3a2a,#0d2010);border:1px solid rgba(74,222,128,0.2);padding:20px 24px;display:flex;align-items:center;gap:16px;margin-top:12px;}
+.upsell-tag{background:#4ade80;color:black;padding:3px 10px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;flex-shrink:0;}
+.upsell-text{font-size:13px;color:white;flex:1;line-height:1.5;}
+.upsell-text strong{color:#4ade80;}
+.upsell-price{font-family:'Bebas Neue',sans-serif;font-size:28px;color:#4ade80;flex-shrink:0;}
+.upsell-btn{background:#4ade80;color:black;border:none;padding:8px 18px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:none;flex-shrink:0;transition:all 0.2s;}
+.upsell-btn:hover{background:var(--jaune);}
+
+/* ── VIEW BADGE ── */
+.view-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(242,183,5,0.12);border:1px solid rgba(242,183,5,0.3);color:var(--jaune);padding:4px 10px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;}
+.view-dot{width:5px;height:5px;background:var(--jaune);border-radius:50%;animation:pulse 1s infinite;}
+
+/* ── LOYALTY POINTS ── */
+#loyaltyWidget{position:fixed;bottom:100px;left:24px;z-index:350;background:var(--noir);border:1px solid rgba(232,93,38,0.3);padding:16px 20px;width:220px;transform:translateX(-280px);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);}
+#loyaltyWidget.open{transform:translateX(0);}
+.loyalty-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.loyalty-icon{font-size:20px;}
+.loyalty-title{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:white;}
+.loyalty-pts{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--orange);line-height:1;}
+.loyalty-pts-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;opacity:0.4;color:white;margin-bottom:10px;}
+.loyalty-bar-wrap{height:6px;background:rgba(255,255,255,0.07);overflow:hidden;margin-bottom:8px;}
+.loyalty-bar-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--jaune));transition:width 0.8s ease;}
+.loyalty-next{font-size:10px;opacity:0.4;color:white;margin-bottom:12px;}
+.loyalty-toggle{position:absolute;right:-36px;top:50%;transform:translateY(-50%);background:var(--orange);border:none;color:white;width:36px;height:36px;font-size:16px;cursor:none;display:flex;align-items:center;justify-content:center;}
+
+/* ── SHARE KIT ── */
+.share-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:white;padding:8px 16px;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:none;transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;margin-top:8px;}
+.share-btn:hover{background:var(--teal);border-color:var(--teal);}
+#shareModal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.9);display:none;align-items:center;justify-content:center;}
+#shareModal.open{display:flex;}
+.share-modal-inner{background:var(--noir);padding:40px;max-width:460px;width:90%;position:relative;}
+.share-modal-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:white;margin-bottom:6px;}
+.share-card-preview{background:linear-gradient(135deg,#1a0a00,#2a1400);border:2px solid var(--orange);padding:28px;margin:20px 0;position:relative;}
+.share-card-logo{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;color:var(--orange);margin-bottom:16px;}
+.share-card-kit{font-family:'Bebas Neue',sans-serif;font-size:36px;color:white;line-height:1;margin-bottom:8px;}
+.share-card-price{font-size:14px;color:var(--jaune);}
+.share-link-box{background:rgba(255,255,255,0.05);padding:12px 16px;font-size:11px;color:rgba(255,255,255,0.5);font-family:monospace;margin-bottom:16px;word-break:break-all;}
+.share-copy-btn{background:var(--orange);color:white;border:none;padding:12px 28px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:none;width:100%;transition:all 0.2s;}
+.share-copy-btn:hover{background:var(--jaune);color:var(--noir);}
+
+/* ── DELIVERY ESTIMATE ── */
+.delivery-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.25);color:#4ade80;padding:8px 16px;font-size:11px;letter-spacing:0.5px;margin-top:8px;}
+.delivery-pulse{width:7px;height:7px;background:#4ade80;border-radius:50%;animation:pulse 1s infinite;flex-shrink:0;}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE MOBILE — max 768px
+   PC inchangé, tout ci-dessous = mobile only
+═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* ── CURSOR : désactivé sur touch ── */
+  .cursor, .cursor-ring { display:none; }
+  body { cursor:auto; }
+  a, button { cursor:pointer; }
+
+  /* ── FLASH SALE ── */
+  #flashSale { font-size:10px; padding:8px 36px 8px 12px; flex-direction:column; gap:4px; }
+
+  /* ── NAV ── */
+  nav { padding:12px 20px; }
+  .nav-links { display:none; }
+  .dark-toggle { display:none; }
+  .nav-cta { padding:8px 14px; font-size:10px; }
+  .cart-btn { width:36px; height:36px; }
+
+  /* ── HERO LEFT (titre centré) ── */
+  .hero-left {
+    padding: 100px 24px 48px;
+    align-items: center;
+    text-align: center;
+  }
+  .hero-title {
+    font-size: clamp(72px, 18vw, 120px);
+    letter-spacing: -2px;
+  }
+  .hero-title .italic {
+    font-size: clamp(52px, 13vw, 88px);
+  }
+  .hero-tag::before, .hero-tag::after { width: 16px; }
+  .noise-meter { flex-wrap:wrap; justify-content:center; }
+  .hero-sub { font-size:15px; max-width:100%; }
+  .hero-btns { flex-direction:column; align-items:center; width:100%; }
+  .btn-primary { width:100%; text-align:center; }
+  .trust-row { flex-wrap:wrap; justify-content:center; gap:12px; }
+
+  /* ── HERO RIGHT (chatbot pleine largeur) ── */
+  .hero-right { flex-direction: column; min-height:auto; }
+  .hc-side {
+    width: 100%;
+    padding: 28px 24px;
+  }
+  .hc-side-title { font-size:26px; }
+  .hc-side-stats { flex-direction:row; flex-wrap:wrap; gap:14px; }
+  .hero-chat { min-height:320px; }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    grid-template-columns: 1fr 1fr;
+    padding: 20px 24px;
+    gap: 0;
+  }
+  .stat-item { border-right:none; border-bottom:1px solid rgba(255,255,255,0.05); }
+  .stat-num { font-size:36px; }
+
+  /* ── SECTIONS padding ── */
+  .videos-section,
+  .quiz-section,
+  .kits-section,
+  .builder-section,
+  .city-section,
+  .proof-section,
+  .compare-section,
+  .process-section,
+  .before-after-section,
+  .sound-sim-section,
+  .faq-section,
+  .calc-section,
+  .ambient-section,
+  .eq-section,
+  .freq-section,
+  .mic-section,
+  .social-section,
+  .newsletter-section { padding: 64px 20px; }
+
+  /* ── SECTION HEADERS ── */
+  .section-title { font-size: clamp(36px, 10vw, 56px); }
+
+  /* ── VIDÉOS : 1 colonne ── */
+  .videos-grid { grid-template-columns: 1fr; gap:12px; }
+
+  /* ── QUIZ : 1 colonne ── */
+  .quiz-layout { grid-template-columns: 1fr; gap:32px; }
+  .quiz-msgs { height:200px; }
+  .quiz-opts { grid-template-columns: 1fr; }
+
+  /* ── KITS : 1 colonne ── */
+  .kits-grid { grid-template-columns: 1fr; gap:2px; }
+
+  /* ── BUILDER ── */
+  .builder-layout { grid-template-columns: 1fr; }
+  .builder-products { grid-template-columns: 1fr 1fr; }
+  .builder-summary { position:static; }
+
+  /* ── CARTE PARIS ── */
+  .city-layout { grid-template-columns: 1fr; gap:32px; }
+  .noise-zones { grid-template-columns: 1fr 1fr; }
+
+  /* ── AVIS ── */
+  .proof-inner { grid-template-columns: 1fr; gap:32px; }
+  .reviews-grid { grid-template-columns: 1fr; }
+
+  /* ── COMPARATEUR : scroll horizontal ── */
+  .compare-table { overflow-x:auto; }
+  .compare-header,
+  .compare-row { grid-template-columns: 160px 80px 80px 80px 100px; min-width:520px; }
+  .compare-col, .compare-cell { padding:12px 10px; font-size:10px; }
+
+  /* ── PROCESS ── */
+  .process-grid { grid-template-columns: 1fr; gap:32px; }
+
+  /* ── BEFORE/AFTER ── */
+  .ba-layout { grid-template-columns: 1fr; gap:32px; }
+  .ba-visual { height:220px; }
+
+  /* ── SOUND SIM ── */
+  .sim-env-btns { gap:6px; }
+  .sim-env { font-size:11px; padding:6px 12px; }
+
+  /* ── CALC ── */
+  .calc-layout { grid-template-columns: 1fr; gap:32px; }
+
+  /* ── AMBIENT : 1 colonne ── */
+  .ambient-grid { grid-template-columns: 1fr; gap:12px; }
+
+  /* ── EQ : scroll horizontal ── */
+  .eq-wrap { overflow-x:auto; padding:24px 16px; }
+  .eq-bands { gap:4px; min-width:480px; }
+  .eq-band { width:40px; }
+  .eq-presets { flex-wrap:wrap; }
+
+  /* ── SOCIAL FEED : 3 colonnes ── */
+  .social-grid { grid-template-columns: repeat(3,1fr); }
+
+  /* ── NEWSLETTER ── */
+  .newsletter-section { grid-template-columns: 1fr; gap:28px; }
+  .nl-title { font-size:36px; }
+  .nl-form { flex-direction:column; }
+  .nl-input { border-right:1px solid rgba(255,255,255,0.2); border-bottom:none; }
+  .nl-btn { width:100%; padding:14px; }
+
+  /* ── FOOTER ── */
+  footer { padding:48px 20px 24px; }
+  .footer-top { grid-template-columns: 1fr; gap:32px; }
+  .footer-bottom { flex-direction:column; gap:12px; text-align:center; }
+  .footer-badges { flex-wrap:wrap; justify-content:center; }
+
+  /* ── CHATBOT FIXE ── */
+  .chat-window { width:calc(100vw - 40px); right:0; bottom:74px; }
+
+  /* ── LOYALTY / LIVE VISITORS ── */
+  #loyaltyWidget { display:none; }
+  #liveVisitors { display:none; }
+
+  /* ── BACK TO TOP ── */
+  #backTop { left:20px; }
+
+  /* ── CART DRAWER ── */
+  #cartDrawer { width:100%; right:-100%; }
+
+  /* ── SHARE MODAL ── */
+  .share-modal-inner { padding:28px 20px; }
+
+  /* ── API KEY MODAL ── */
+  .apikey-box { padding:28px 20px; }
+
+  /* ── MIC METER ── */
+  .mic-level { font-size:64px; }
+
+  /* ── FREQ TEST ── */
+  .freq-display { font-size:52px; }
+  .freq-btns { flex-direction:column; align-items:center; }
+  .freq-btn { width:100%; }
+}
+
+/* ── Tablette (768-1024px) ── */
+@media (min-width:769px) and (max-width:1024px) {
+  .kits-grid { grid-template-columns: 1fr 1fr; }
+  .videos-grid { grid-template-columns: 1fr 1fr; }
+  .ambient-grid { grid-template-columns: 1fr 1fr; }
+  .hero-left { padding:120px 48px 60px; }
+  .hc-side { width:260px; padding:32px 24px; }
+  .stats-bar { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<div id="scrollBar"></div>
+
+<canvas id="particleCanvas"></canvas>
+
+<!-- API KEY MODAL -->
+<div id="apiKeyModal" class="hidden">
+  <div class="apikey-box">
+    <div class="apikey-logo">QUIET<span style="color:white">KIT</span> · IA</div>
+    <div class="apikey-title">Active<br>l'assistante Sona</div>
+    <div class="apikey-sub">Sona est propulsée par Groq (Llama 3.3) — gratuit et intégré.</div>
+    <div class="apikey-steps">
+      <div class="apikey-step"><div class="apikey-step-num">1</div><span>Va sur <a href="https://console.groq.com" target="_blank" style="color:var(--orange)">console.groq.com</a> et connecte-toi</span></div>
+      <div class="apikey-step"><div class="apikey-step-num">2</div><span>Clique sur <strong style="color:white">API Keys</strong> → <strong style="color:white">Create API Key</strong></span></div>
+      <div class="apikey-step"><div class="apikey-step-num">3</div><span>Copie la clé (commence par <code style="background:rgba(255,255,255,0.1);padding:1px 5px;font-size:10px;">gsk_</code>) et colle-la ici</span></div>
+    </div>
+    <div class="apikey-error" id="apikeyError">Clé invalide. Vérifie qu'elle commence par gsk_</div>
+    <div class="apikey-success" id="apikeySuccess">✅ Clé sauvegardée ! Sona est prête.</div>
+    <input class="apikey-input" id="apikeyInput" type="password" placeholder="gsk_..." autocomplete="off" onkeydown="if(event.key==='Enter')saveApiKey()">
+    <button class="apikey-btn" onclick="saveApiKey()">Activer Sona →</button>
+    <button class="apikey-skip" onclick="skipApiKey()">Continuer sans IA (mode basique)</button>
+    <div class="apikey-hint">
+      Ta clé est stockée uniquement dans <strong>localStorage</strong> de ton navigateur.<br>
+      Elle n'est jamais transmise à un serveur QuietKit.<br>
+      <a href="https://console.groq.com" target="_blank">Créer un compte Groq gratuit →</a>
+    </div>
+  </div>
+</div>
+
+<!-- EASTER EGG SILENCE -->
+<div id="silenceEgg">
+  <div class="egg-text">silence.</div>
+  <div class="egg-sub">Vous avez trouvé le silence.</div>
+  <button class="egg-close" onclick="document.getElementById('silenceEgg').classList.remove('active')">Revenir au bruit →</button>
+</div>
+
+<!-- SHARE MODAL -->
+<div id="shareModal">
+  <div class="share-modal-inner">
+    <button onclick="document.getElementById('shareModal').classList.remove('open')" style="position:absolute;top:16px;right:16px;background:none;border:none;color:white;font-size:20px;cursor:none;opacity:0.5;">✕</button>
+    <div class="share-modal-title">Mon Kit QuietKit</div>
+    <p style="font-size:12px;opacity:0.4;color:white;margin-bottom:4px;">Partagez votre configuration anti-bruit</p>
+    <div class="share-card-preview" id="shareCardPreview">
+      <div class="share-card-logo">QUIET<span style="color:white">KIT</span></div>
+      <div class="share-card-kit" id="shareKitName">All-in-One Kit</div>
+      <div class="share-card-price" id="shareKitPrice">89€ · Livraison gratuite Paris</div>
+      <div style="margin-top:16px;font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:2px;text-transform:uppercase;">Le silence, enfin.</div>
+    </div>
+    <div class="share-link-box" id="shareLinkBox">https://quietkit.fr/kit?ref=share&k=allinone&utm=share</div>
+    <button class="share-copy-btn" onclick="copyShareLink()">📋 Copier le lien</button>
+  </div>
+</div>
+
+<!-- LOYALTY WIDGET -->
+<div id="loyaltyWidget">
+  <button class="loyalty-toggle" onclick="document.getElementById('loyaltyWidget').classList.toggle('open')">⭐</button>
+  <div class="loyalty-header"><span class="loyalty-icon">⭐</span><span class="loyalty-title">Mes Points</span></div>
+  <div class="loyalty-pts" id="loyaltyPts">0</div>
+  <div class="loyalty-pts-lbl">points fidélité</div>
+  <div class="loyalty-bar-wrap"><div class="loyalty-bar-fill" id="loyaltyBarFill" style="width:0%"></div></div>
+  <div class="loyalty-next" id="loyaltyNext">250 pts pour une réduction -5€</div>
+</div>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<!-- BACK TO TOP -->
+<button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- LIVE VISITORS -->
+<div id="liveVisitors"></div>
+
+<!-- FLASH SALE -->
+<div id="flashSale">
+  🔥 OFFRE FLASH — <span id="flashTimer">01:59:42</span> — -20% sur tout avec le code <strong>SILENCE20</strong>
+  <button class="close-flash" onclick="document.getElementById('flashSale').style.display='none'">✕</button>
+</div>
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="intro-logo">QUIET<span>KIT</span></div>
+  <canvas class="wave-loader" id="introWaveCanvas" width="280" height="50"></canvas>
+  <div class="intro-bar"><div class="intro-fill"></div></div>
+  <div class="intro-sub">Chargement de votre silence...</div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div id="videoModal">
+  <div class="video-modal-inner">
+    <button class="video-modal-close" onclick="closeVideoModal()">✕</button>
+    <div class="video-fake">
+      <div class="video-fake-icon" id="modalIcon">🎧</div>
+      <div class="video-fake-text">Vidéo disponible au lancement</div>
+    </div>
+    <div class="video-modal-info">
+      <div class="video-modal-title" id="modalTitle">Titre</div>
+      <div class="video-modal-desc" id="modalDesc">Description</div>
+    </div>
+  </div>
+</div>
+
+<!-- CHATBOT -->
+<div id="chatbot">
+  <div class="chat-window" id="chatWindow">
+    <div class="chat-head">
+      <div class="chat-av">🎧</div>
+      <div>
+        <div class="chat-head-text">Sona <span class="chat-model-badge">GROQ</span></div>
+        <div class="chat-head-sub">Assistante QuietKit · Répond en temps réel</div>
+      </div>
+      <div class="chat-online"></div>
+      
+      <button class="chat-close-btn" onclick="toggleChat()">✕</button>
+    </div>
+    <div class="chat-msgs" id="chatMsgs"></div>
+    <div class="chat-quick-btns">
+      <button class="cqbtn" onclick="sendQuick('Quel kit pour mieux dormir ?')">😴 Dormir</button>
+      <button class="cqbtn" onclick="sendQuick('Kit pour le télétravail ?')">💻 Télétravail</button>
+      <button class="cqbtn" onclick="sendQuick('Quel est le kit le moins cher ?')">💶 Prix</button>
+      <button class="cqbtn" onclick="sendQuick('Livraison à Paris ?')">🚚 Livraison</button>
+      <button class="cqbtn" onclick="sendQuick('Raconte-moi une blague !')">😄 Blague</button>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" placeholder="Pose n'importe quelle question..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">→</button>
+    </div>
+    <div class="chat-footer-hint">Propulsé par Groq · Gratuit</div>
+  </div>
+  <button class="chat-fab" onclick="toggleChat()">
+    🎧
+    <div class="chat-badge">1</div>
+  </button>
+</div>
+
+<!-- CART -->
+<div id="overlay" onclick="closeCart()"></div>
+<div id="cartDrawer">
+  <div class="cart-head">
+    <div class="cart-title">Mon Panier</div>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items-wrap" id="cartItemsWrap">
+    <div class="cart-empty"><div class="cart-empty-icon">🛒</div><div>Panier vide</div></div>
+  </div>
+  <div class="cart-foot" id="cartFoot" style="display:none">
+    <div class="cart-total">
+      <div class="cart-total-lbl">Total</div>
+      <div class="cart-total-price" id="cartTotal">0€</div>
+    </div>
+    <button class="btn-checkout">Commander →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span>✅</span><span id="toastText">Ajouté !</span></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">QUIET<span>KIT</span></a>
+  <ul class="nav-links">
+    <li><a href="#videos">Tutoriels</a></li>
+    <li><a href="#kits">Les kits</a></li>
+    <li><a href="#ambient">Sons</a></li>
+    <li><a href="#freqtest">Test auditif</a></li>
+    <li><a href="#micmeter">Micro dB</a></li>
+    <li><a href="#quiz">Diagnostic</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="dark-toggle" id="darkToggle" onclick="toggleDark()">🌙 Mode sombre</button>
+    <button class="cart-btn" onclick="openCart()">🛒<div class="cart-count" id="cartCount">0</div></button>
+    <button class="nav-cta" onclick="document.getElementById('quiz').scrollIntoView({behavior:'smooth'})">Trouver mon kit</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bottom">
+
+    <!-- PARTIE 1 : INTRO CENTRÉE -->
+    <div class="hero-left">
+      <div class="hero-deco">
+        <div class="deco-circle"></div>
+        <div class="deco-circle"></div>
+        <div class="deco-circle"></div>
+        <div class="deco-dot"></div>
+        <div class="deco-dot"></div>
+        <div class="deco-dot"></div>
+        <div class="deco-line"></div>
+        <div class="deco-line"></div>
+      </div>
+      <div class="hero-tag">Paris — Anti-bruit modulaire</div>
+      <h1 class="hero-title">
+        <div>LE <span class="accent">SILENCE</span></div>
+        <span class="italic">enfin.</span>
+      </h1>
+      <div class="noise-meter">
+        <span class="nm-label">Paris live</span>
+        <div class="nm-bars">
+          <div class="nm-bar"></div><div class="nm-bar"></div><div class="nm-bar"></div>
+          <div class="nm-bar"></div><div class="nm-bar"></div><div class="nm-bar"></div><div class="nm-bar"></div>
+        </div>
+        <span class="nm-db" id="liveDb">73dB</span>
+        <span class="nm-status" id="dbStatus">· Bruyant</span>
+      </div>
+      <p class="hero-sub">Le kit anti-bruit personnalisé pour Parisiens.<br>Modulaire, abordable, livré en 48h.</p>
+      <div class="hero-btns">
+        <a href="#quiz" class="btn-primary">Trouver mon kit</a>
+        <a href="#builder" class="btn-ghost">Créer mon kit</a>
+      </div>
+      <div class="trust-row">
+        <div class="tbadge">🚚 Livraison 48h</div>
+        <div class="tbadge">↩️ 30j remboursé</div>
+        <div class="tbadge">🌿 Éco-responsable</div>
+      </div>
+    </div>
+
+    <!-- PARTIE 2 : CHATBOT PLEINE LARGEUR -->
+    <div class="hero-right">
+      <canvas id="waveCanvas"></canvas>
+      <div class="hc-side">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="hc-av">🎯</div>
+          <div>
+            <div style="font-size:16px;font-weight:700;color:white;letter-spacing:0.3px;">Assistant QuietKit</div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:4px;"><div class="hc-dot"></div><span style="font-size:11px;color:rgba(255,255,255,0.75);">En ligne maintenant</span></div>
+          </div>
+        </div>
+        <div class="hc-side-title">Trouvez votre kit en 60 secondes.</div>
+        <div class="hc-side-sub">Répondez à 2 questions et notre IA vous recommande le kit anti-bruit parfait pour votre situation à Paris.</div>
+        <div class="hc-side-stats">
+          <div class="hc-side-stat"><span>127</span> clients satisfaits</div>
+          <div class="hc-side-stat"><span>48h</span> livraison Paris</div>
+          <div class="hc-side-stat"><span>30j</span> satisfait ou remboursé</div>
+        </div>
+        <div class="hc-side-badge">⚡ Gratuit · Sans inscription</div>
+      </div>
+      <div class="hero-chat">
+        <div class="hc-progress"><div class="hc-progress-fill" id="hcProgress"></div></div>
+        <div class="hc-msgs" id="heroMsgs">
+          <div class="hc-msg bot">
+            <div class="hc-av-sm">🤖</div>
+            <div class="hc-bubble">Bonjour ! 👋 Quel est votre <strong>principal bruit</strong> au quotidien ?</div>
+          </div>
+        </div>
+        <div class="hc-quick" id="heroQuick">
+          <button class="hc-qbtn" onclick="heroQ('traffic','🚗 Circulation')">🚗 Circulation</button>
+          <button class="hc-qbtn" onclick="heroQ('neighbors','🏠 Voisins')">🏠 Voisins</button>
+          <button class="hc-qbtn" onclick="heroQ('office','📚 Open space')">📚 Open space</button>
+          <button class="hc-qbtn" onclick="heroQ('all','😤 Tout')">😤 Tout</button>
+        </div>
+        <div class="hc-input-row">
+          <input class="hc-input" id="heroInput" placeholder="Ou posez votre question..." onkeydown="if(event.key==='Enter')heroSend()">
+          <button class="hc-send" onclick="heroSend()">→</button>
+        </div>
+      </div>
+      <div class="live-stock"><div class="live-dot"></div><span id="stockText">23 kits vendus cette semaine</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item fade-up"><div class="stat-num" data-target="78">0</div><div class="stat-label">% Franciliens perturbés</div></div>
+  <div class="stat-item fade-up"><div class="stat-num" data-target="34">0</div><div class="stat-label">% troubles sommeil</div></div>
+  <div class="stat-item fade-up"><div class="stat-num">500K</div><div class="stat-label">sous médication IDF</div></div>
+  <div class="stat-item fade-up"><div class="stat-num" data-target="127">0</div><div class="stat-label">clients satisfaits</div></div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div style="display:flex"><div class="marquee-track">
+    <div class="marquee-item">Focus Master Kit</div><div class="marquee-item">Transit Peace Kit</div>
+    <div class="marquee-item">Room Soundproofer</div><div class="marquee-item">All-in-One</div>
+    <div class="marquee-item">Kit Personnalisable</div><div class="marquee-item">Livraison J+2 Paris</div>
+    <div class="marquee-item">Focus Master Kit</div><div class="marquee-item">Transit Peace Kit</div>
+    <div class="marquee-item">Room Soundproofer</div><div class="marquee-item">All-in-One</div>
+    <div class="marquee-item">Kit Personnalisable</div><div class="marquee-item">Livraison J+2 Paris</div>
+  </div></div>
+</div>
+
+<!-- VIDEO TUTORIALS -->
+<section class="videos-section" id="videos">
+  <div class="section-header fade-up">
+    <span class="section-tag" style="color:var(--jaune)">Voir avant d'acheter</span>
+    <h2 class="section-title" style="color:white">Installation & <em style="color:var(--jaune)">utilisation.</em></h2>
+    <p style="font-size:14px;opacity:0.45;margin-top:12px;">Découvrez chaque produit en action avant de commander.</p>
+  </div>
+  <div class="videos-grid">
+    <div class="video-card fade-up" onclick="openVideo('Installer les panneaux acoustiques','Comment coller et positionner vos panneaux mousse pour une absorption maximale. Installation en moins de 10 minutes, sans perçage.','🧱','2:34')">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1a3a2a,#0d2010)">
+        <div class="video-thumb-bg">🧱</div>
+        <div class="video-play">▶</div>
+        <div class="video-duration">2:34</div>
+      </div>
+      <div class="video-info">
+        <div class="video-cat">Room Soundproofer</div>
+        <div class="video-title">Installer les panneaux acoustiques</div>
+        <div class="video-desc">Positionnement optimal pour une absorption maximale sans perçage.</div>
+      </div>
+    </div>
+    <div class="video-card fade-up" onclick="openVideo('Poser le joint de porte','Étape par étape : comment mesurer, découper et coller le joint pour bloquer le bruit qui s\'infiltre sous vos portes.','🚪','1:52')">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#2a1a0d,#1a0a00)">
+        <div class="video-thumb-bg">🚪</div>
+        <div class="video-play">▶</div>
+        <div class="video-duration">1:52</div>
+      </div>
+      <div class="video-info">
+        <div class="video-cat">Room Soundproofer</div>
+        <div class="video-title">Poser le joint de porte anti-bruit</div>
+        <div class="video-desc">Bloquez jusqu'à 8dB supplémentaires avec ce geste simple.</div>
+      </div>
+    </div>
+    <div class="video-card fade-up" onclick="openVideo('Régler ses écouteurs ANC','Comment optimiser la réduction active du bruit selon votre environnement : metro, bureau, rue. Les bons réglages font toute la différence.','🎧','3:10')">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1a1a3a,#0d0d20)">
+        <div class="video-thumb-bg">🎧</div>
+        <div class="video-play">▶</div>
+        <div class="video-duration">3:10</div>
+      </div>
+      <div class="video-info">
+        <div class="video-cat">Transit Peace Kit</div>
+        <div class="video-title">Régler ses écouteurs ANC</div>
+        <div class="video-desc">Optimisez la réduction active selon votre environnement sonore.</div>
+      </div>
+    </div>
+    <div class="video-card fade-up" onclick="openVideo('Utiliser sa machine bruit blanc','Fréquences, volume, programmation : comment paramétrer votre machine bruit blanc pour un sommeil profond ou une concentration maximale.','🌊','2:18')">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#0d2a2a,#061515)">
+        <div class="video-thumb-bg">🌊</div>
+        <div class="video-play">▶</div>
+        <div class="video-duration">2:18</div>
+      </div>
+      <div class="video-info">
+        <div class="video-cat">Focus Master Kit</div>
+        <div class="video-title">Paramétrer sa machine bruit blanc</div>
+        <div class="video-desc">Les bonnes fréquences pour le sommeil vs la concentration.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="quiz-section" id="quiz">
+  <div class="quiz-layout">
+    <div class="quiz-side-info fade-up">
+      <span class="section-tag">Diagnostic IA</span>
+      <div class="quiz-side-title">Votre kit<br>en <em>2 questions.</em></div>
+      <p class="quiz-side-desc">Notre assistant analyse votre profil sonore et vous recommande le kit le plus adapté. Personnalisé, pas générique.</p>
+      <div class="quiz-features">
+        <div class="qf-item"><div class="qf-icon">🎯</div>Recommendation précise selon votre bruit</div>
+        <div class="qf-item"><div class="qf-icon">⚡</div>Résultat en moins de 60 secondes</div>
+        <div class="qf-item"><div class="qf-icon">🛒</div>Ajout au panier en un clic</div>
+      </div>
+    </div>
+    <div class="quiz-container fade-up">
+      <div class="quiz-top">
+        <div class="quiz-av">🎯</div>
+        <div><div class="quiz-top-text">Assistant QuietKit</div><div class="quiz-top-sub">Diagnostic personnalisé</div></div>
+        <div style="width:7px;height:7px;background:#4ade80;border-radius:50%;margin-left:auto;animation:pulse 2s infinite;"></div>
+      </div>
+      <div class="quiz-progress-wrap">
+        <div class="progress-lbl" id="qProgressLbl">Étape 1 / 2</div>
+        <div class="pbar"><div class="pbar-fill" id="qPbar" style="width:0%"></div></div>
+      </div>
+      <div class="quiz-msgs" id="quizMsgs">
+        <div class="msg msg-bot">
+          <div class="msg-av">🤖</div>
+          <div class="bubble">Bonjour ! En <strong>2 questions</strong> je trouve votre kit idéal ✨</div>
+        </div>
+        <div class="msg msg-bot">
+          <div class="msg-av">🤖</div>
+          <div class="bubble">Quelle est votre <strong>principale source de bruit</strong> ?</div>
+        </div>
+      </div>
+      <div class="quiz-opts" id="quizOpts">
+        <button class="qopt" onclick="qAnswer('traffic','Circulation & transports','🚗')"><span class="qopt-icon">🚗</span>Circulation & transports</button>
+        <button class="qopt" onclick="qAnswer('neighbors','Voisins & colocation','🏠')"><span class="qopt-icon">🏠</span>Voisins & colocation</button>
+        <button class="qopt" onclick="qAnswer('office','Open space & étude','📚')"><span class="qopt-icon">📚</span>Open space & étude</button>
+        <button class="qopt" onclick="qAnswer('all','Tout à la fois','😤')"><span class="qopt-icon">😤</span>Tout à la fois</button>
+      </div>
+      <div class="quiz-result-box" id="quizResultBox"></div>
+    </div>
+  </div>
+</section>
+
+<!-- KITS -->
+<section class="kits-section" id="kits">
+  <div class="section-header fade-up">
+    <span class="section-tag" style="color:var(--jaune)">Nos solutions</span>
+    <h2 class="section-title" style="color:white">Choisissez<br>votre <em>arsenal.</em></h2>
+  </div>
+  <div class="kits-grid">
+    <div class="kit-card fade-up">
+      <button class="wishlist-btn" onclick="toggleWish(this,event)">🤍</button>
+      <div class="view-badge"><span class="view-dot"></span><span id="views-focus">47</span> vus aujourd'hui</div>
+      <span class="kit-icon-big">📚</span>
+      <div class="kit-name">Focus Master</div>
+      <div class="kit-desc">Concentration absolue pour étudiants et télétravailleurs.</div>
+      <ul class="kit-items"><li>Bouchons haute-fidélité</li><li>Écran acoustique bureau</li><li>Cache-oreilles passifs</li><li>Machine bruit blanc</li></ul>
+      <div class="upsell-banner">
+        <span class="upsell-tag">Bundle</span>
+        <span class="upsell-text">Avec <strong>Transit Peace</strong> : économisez 12€</span>
+        <span class="upsell-price">76€</span>
+        <button class="upsell-btn" onclick="addBundle('Focus Master Kit','Transit Peace Kit',76)">Prendre</button>
+      </div>
+      <div class="delivery-badge"><span class="delivery-pulse"></span><span id="delivery-msg-focus">Commandez avant 14h → livré demain</span></div>
+      <div class="kit-footer" style="margin-top:12px;">
+        <div class="kit-price">39€ <span>/ kit</span></div>
+        <div style="display:flex;gap:8px;">
+          <button class="share-btn" onclick="openShareModal('Focus Master Kit',39)">🔗 Partager</button>
+          <button class="kit-btn" onclick="addToCart('Focus Master Kit',39,'📚')">Ajouter</button>
+        </div>
+      </div>
+    </div>
+    <div class="kit-card fade-up">
+      <button class="wishlist-btn" onclick="toggleWish(this,event)">🤍</button>
+      <div class="view-badge"><span class="view-dot"></span><span id="views-transit">31</span> vus aujourd'hui</div>
+      <span class="kit-icon-big">🚇</span>
+      <div class="kit-name">Transit Peace</div>
+      <div class="kit-desc">Métro, RER et embouteillages enfin supportables.</div>
+      <ul class="kit-items"><li>Écouteurs ANC</li><li>Embouts mémoire de forme</li><li>Oreiller acoustique</li><li>Clip anti-bruit</li></ul>
+      <div class="upsell-banner">
+        <span class="upsell-tag">Bundle</span>
+        <span class="upsell-text">Avec <strong>Focus Master</strong> : économisez 12€</span>
+        <span class="upsell-price">76€</span>
+        <button class="upsell-btn" onclick="addBundle('Transit Peace Kit','Focus Master Kit',76)">Prendre</button>
+      </div>
+      <div class="delivery-badge"><span class="delivery-pulse"></span><span id="delivery-msg-transit">Commandez avant 14h → livré demain</span></div>
+      <div class="kit-footer" style="margin-top:12px;">
+        <div class="kit-price">49€ <span>/ kit</span></div>
+        <div style="display:flex;gap:8px;">
+          <button class="share-btn" onclick="openShareModal('Transit Peace Kit',49)">🔗 Partager</button>
+          <button class="kit-btn" onclick="addToCart('Transit Peace Kit',49,'🚇')">Ajouter</button>
+        </div>
+      </div>
+    </div>
+    <div class="kit-card fade-up">
+      <div class="view-badge"><span class="view-dot"></span><span id="views-room">58</span> vus aujourd'hui</div>
+      <span class="kit-icon-big">🏠</span>
+      <div class="kit-name">Room Soundproofer</div>
+      <div class="kit-desc">Isolez votre espace des voisins et de la rue.</div>
+      <ul class="kit-items"><li>Panneaux mousse acoustique</li><li>Joint de porte haute densité</li><li>Film acoustique fenêtre</li><li>Décibelmètre digital</li></ul>
+      <div class="delivery-badge"><span class="delivery-pulse"></span><span id="delivery-msg-room">Commandez avant 14h → livré demain</span></div>
+      <div class="kit-footer" style="margin-top:12px;">
+        <div class="kit-price">59€ <span>/ kit</span></div>
+        <div style="display:flex;gap:8px;">
+          <button class="share-btn" onclick="openShareModal('Room Soundproofer',59)">🔗 Partager</button>
+          <button class="kit-btn" onclick="addToCart('Room Soundproofer',59,'🏠')">Ajouter</button>
+        </div>
+      </div>
+    </div>
+    <div class="kit-card fade-up" style="background:linear-gradient(135deg,#c44a1c,#a33a10)">
+      <div class="kit-popular">⭐ Best-seller</div>
+      <div class="view-badge" style="border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:white;"><span class="view-dot" style="background:white;"></span><span id="views-allinone">124</span> vus aujourd'hui</div>
+      <span class="kit-icon-big">⚡</span>
+      <div class="kit-name">All-in-One</div>
+      <div class="kit-desc">Protection 360° — maison, bureau et transports.</div>
+      <ul class="kit-items" style="opacity:1"><li style="opacity:0.85">Tout ce qui précède +</li><li style="opacity:0.85">Machine bruit blanc premium</li><li style="opacity:0.85">Détecteur décibels</li><li style="opacity:0.85">Accès app QuietKit</li></ul>
+      <div class="delivery-badge" style="margin-top:8px;"><span class="delivery-pulse"></span><span id="delivery-msg-aio">Commandez avant 14h → livré demain</span></div>
+      <div class="kit-footer" style="margin-top:12px;">
+        <div class="kit-price" style="color:white">89€ <span style="opacity:0.5">/ kit</span></div>
+        <div style="display:flex;gap:8px;">
+          <button class="share-btn" onclick="openShareModal('All-in-One QuietKit',89)">🔗 Partager</button>
+          <button class="kit-btn" style="border-color:white;color:white" onclick="addToCart('All-in-One QuietKit',89,'⚡')">Ajouter</button>
+        </div>
+      </div>
+    </div>
+    <div class="kit-card fade-up" style="grid-column:span 1">
+      <span class="kit-icon-big">🔧</span>
+      <div class="kit-name">Kit Custom</div>
+      <div class="kit-desc">Composez votre propre kit produit par produit.</div>
+      <ul class="kit-items"><li>Vous choisissez</li><li>Vous composez</li><li>Vous économisez</li><li>Livré ensemble</li></ul>
+      <div class="kit-footer">
+        <div class="kit-price">À partir de <span style="font-size:20px;opacity:1;font-family:'Bebas Neue',sans-serif;color:var(--jaune)">9€</span></div>
+        <button class="kit-btn" onclick="document.getElementById('builder').scrollIntoView({behavior:'smooth'})">Créer</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTOM BUILDER -->
+<section class="builder-section" id="builder">
+  <div class="section-header fade-up">
+    <span class="section-tag">100% Sur-mesure</span>
+    <h2 class="section-title">Composez votre<br>kit <em>idéal.</em></h2>
+    <p style="font-size:14px;opacity:0.5;margin-top:10px;">Sélectionnez exactement ce dont vous avez besoin. Rien de plus.</p>
+  </div>
+  <div class="builder-layout">
+    <div class="builder-products" id="builderProducts">
+      <!-- Products inserted by JS -->
+    </div>
+    <div class="builder-summary" id="builderSummary">
+      <div class="summary-title">Votre kit custom</div>
+      <div id="summaryContent">
+        <div class="summary-empty"><div class="summary-empty-icon">📦</div><div>Sélectionnez des produits</div></div>
+      </div>
+      <div id="summaryFooter" style="display:none">
+        <div class="summary-divider"></div>
+        <div class="summary-total-row">
+          <div class="summary-total-label">Total</div>
+          <div class="summary-total-price" id="builderTotal">0€</div>
+        </div>
+        <div class="summary-savings" id="builderSavings"></div>
+        <button class="btn-build" id="btnBuild" onclick="addBuilderToCart()">Ajouter au panier →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CITY NOISE MAP -->
+<section class="city-section" id="city">
+  <div class="section-header fade-up">
+    <span class="section-tag">Données terrain</span>
+    <h2 class="section-title">Paris et ses<br><em>zones de bruit.</em></h2>
+  </div>
+  <div class="city-layout fade-up">
+    <div>
+      <div class="city-map-wrap">
+        <canvas id="cityMap" width="500" height="500"></canvas>
+      </div>
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>Zone très bruyante (>80dB)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f97316"></div>Zone bruyante (70-80dB)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#eab308"></div>Zone modérée (60-70dB)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div>Zone calme (<60dB)</div>
+      </div>
+    </div>
+    <div class="city-info">
+      <h3>Connaissez-vous vraiment le niveau sonore de votre quartier ?</h3>
+      <p>Paris est l'une des villes les plus bruyantes d'Europe. Certains arrondissements dépassent régulièrement les 80dB — l'équivalent d'une tondeuse à gazon en continu.</p>
+      <div class="noise-zones">
+        <div class="nzone"><div class="nzone-name">Châtelet / Les Halles</div><div class="nzone-db">82dB</div><div class="nzone-label">Très bruyant</div></div>
+        <div class="nzone"><div class="nzone-name">République / Bastille</div><div class="nzone-db">78dB</div><div class="nzone-label">Bruyant</div></div>
+        <div class="nzone"><div class="nzone-name">Montmartre</div><div class="nzone-db">71dB</div><div class="nzone-label">Modéré</div></div>
+        <div class="nzone"><div class="nzone-name">Boulogne-Billancourt</div><div class="nzone-db">64dB</div><div class="nzone-label">Acceptable</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF -->
+<section class="proof-section">
+  <div class="proof-inner fade-up">
+    <div class="proof-left">
+      <h2>Ils ont retrouvé le <em>silence.</em></h2>
+      <div class="proof-rating"><div class="stars">★★★★★</div><div class="rating-text">4.8/5 — 127 avis vérifiés</div></div>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card"><div class="review-stars">★★★★★</div><div class="review-text">"Habitant au-dessus d'un bar rue Oberkampf, c'était l'enfer. Le Room Soundproofer a tout changé — je dors enfin."</div><div class="reviewer"><div class="reviewer-av">👩</div><div><div class="reviewer-name">Camille R.</div><div class="reviewer-sub">Étudiante · 11e arr.</div></div></div></div>
+      <div class="review-card"><div class="review-stars">★★★★★</div><div class="review-text">"En télétravail avec deux colocataires. Le Focus Master Kit m'a sauvé. Productivité x2 en une semaine."</div><div class="reviewer"><div class="reviewer-av">👨</div><div><div class="reviewer-name">Thomas M.</div><div class="reviewer-sub">Développeur · 9e arr.</div></div></div></div>
+      <div class="review-card"><div class="review-stars">★★★★☆</div><div class="review-text">"Le Transit Kit pour la ligne 13, exactement ce qu'il me fallait. Enfin des trajets supportables !"</div><div class="reviewer"><div class="reviewer-av">👩</div><div><div class="reviewer-name">Inès B.</div><div class="reviewer-sub">Consultante · Boulogne</div></div></div></div>
+      <div class="review-card"><div class="review-stars">★★★★★</div><div class="review-text">"J'avais essayé des trucs sur Amazon, rien de cohérent. Là tout est pensé ensemble, le guide inclus est parfait."</div><div class="reviewer"><div class="reviewer-av">👨</div><div><div class="reviewer-name">Lucas V.</div><div class="reviewer-sub">Freelance · 17e arr.</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="compare-section" id="compare">
+  <div class="section-header fade-up">
+    <span class="section-tag">Pourquoi QuietKit ?</span>
+    <h2 class="section-title">QuietKit vs<br>les <em>alternatives.</em></h2>
+  </div>
+  <div class="compare-table fade-up">
+    <div class="compare-header">
+      <div class="compare-col">Critère</div>
+      <div class="compare-col hl">QuietKit ✦</div>
+      <div class="compare-col">Amazon</div>
+      <div class="compare-col">Bose / Sony</div>
+      <div class="compare-col">DIY</div>
+    </div>
+    <div class="compare-row"><div class="compare-cell">Solution complète & cohérente</div><div class="compare-cell hl"><span class="check">✓</span></div><div class="compare-cell"><span class="cross">✗</span></div><div class="compare-cell"><span class="partial">~</span></div><div class="compare-cell"><span class="cross">✗</span></div></div>
+    <div class="compare-row"><div class="compare-cell">Personnalisé selon votre bruit</div><div class="compare-cell hl"><span class="check">✓</span></div><div class="compare-cell"><span class="cross">✗</span></div><div class="compare-cell"><span class="cross">✗</span></div><div class="compare-cell"><span class="cross">✗</span></div></div>
+    <div class="compare-row"><div class="compare-cell">Guide d'installation inclus</div><div class="compare-cell hl"><span class="check">✓</span></div><div class="compare-cell"><span class="cross">✗</span></div><div class="compare-cell"><span class="partial">~</span></div><div class="compare-cell"><span class="cross">✗</span></div></div>
+    <div class="compare-row"><div class="compare-cell">Prix accessible (sous 90€)</div><div class="compare-cell hl"><span class="check">✓</span></div><div class="compare-cell"><span class="check">✓</span></div><div class="compare-cell"><span class="cross">✗</span></div><div class="compare-cell"><span class="partial">~</span></div></div>
+    <div class="compare-row"><div class="compare-cell">Protection multi-zones</div><div class="compare-cell hl"><span class="check">✓</span></div><div class="compare-cell"><span class="cross">✗</span></div><div class="compare-cell"><span class="cross">✗</span></div><div class="compare-cell"><span class="partial">~</span></div></div>
+    <div class="compare-row"><div class="compare-cell">Tutoriels vidéo inclus</div><div class="compare-cell hl"><span class="check">✓</span></div><div class="compare-cell"><span class="cross">✗</span></div><div class="compare-cell"><span class="cross">✗</span></div><div class="compare-cell"><span class="cross">✗</span></div></div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process-section" id="process">
+  <div class="section-header fade-up">
+    <span class="section-tag">Simple & rapide</span>
+    <h2 class="section-title">3 étapes vers<br>le <em>silence.</em></h2>
+  </div>
+  <div class="process-grid">
+    <div class="process-step fade-up"><div class="step-num">01</div><div class="step-icon">🎯</div><h3 class="step-title">Diagnostiquez</h3><p class="step-desc">Notre quiz identifie vos sources de nuisance et recommande le kit parfait pour votre situation.</p></div>
+    <div class="process-step fade-up"><div class="step-num">02</div><div class="step-icon">📦</div><h3 class="step-title">Recevez en 48h</h3><p class="step-desc">Kit assemblé et expédié depuis Paris. Emballage éco-responsable avec guide d'installation détaillé.</p></div>
+    <div class="process-step fade-up"><div class="step-num">03</div><div class="step-icon">😌</div><h3 class="step-title">Profitez du silence</h3><p class="step-desc">Installation en 15 minutes. Résultats immédiats. Satisfait ou remboursé 30 jours.</p></div>
+  </div>
+</section>
+
+<!-- BEFORE / AFTER SLIDER -->
+<section class="before-after-section" id="beforeafter">
+  <div class="section-header fade-up">
+    <span class="section-tag" style="color:var(--jaune)">Résultats mesurés</span>
+    <h2 class="section-title" style="color:white">Avant / <em style="color:var(--jaune)">après.</em></h2>
+    <p style="font-size:14px;opacity:0.45;margin-top:12px;">Glissez le curseur pour voir la réduction sonore réelle.</p>
+  </div>
+  <div class="ba-layout fade-up">
+    <div class="ba-slider-wrap" id="baSlider">
+      <div class="ba-visual">
+        <div class="ba-before">
+          <div class="ba-label">Sans QuietKit</div>
+          <div class="ba-db-big" id="baBeforeDb">82dB</div>
+          <div class="ba-label">Niveau ambiant</div>
+        </div>
+        <div class="ba-after" id="baAfter">
+          <div class="ba-label">Avec QuietKit</div>
+          <div class="ba-db-big" id="baAfterDb">47dB</div>
+          <div class="ba-label">-35dB réduits</div>
+        </div>
+        <div class="ba-handle" id="baHandle"></div>
+      </div>
+      <div style="text-align:center;font-size:11px;opacity:0.35;margin-top:8px;letter-spacing:1px;text-transform:uppercase;">← Glissez →</div>
+    </div>
+    <div class="ba-info">
+      <h3>Jusqu'à <em>-35dB</em> de réduction sonore.</h3>
+      <p style="font-size:14px;opacity:0.65;line-height:1.8;margin-bottom:24px;">Nos kits combinent plusieurs techniques de réduction pour une efficacité maximale — isolation passive, absorption et masquage actif.</p>
+      <div class="ba-stats">
+        <div class="ba-stat"><div class="ba-stat-val">-35dB</div><div class="ba-stat-lbl">Réduction max</div></div>
+        <div class="ba-stat"><div class="ba-stat-val">15min</div><div class="ba-stat-lbl">Installation</div></div>
+        <div class="ba-stat"><div class="ba-stat-val">94%</div><div class="ba-stat-lbl">Satisfaits</div></div>
+        <div class="ba-stat"><div class="ba-stat-val">J+1</div><div class="ba-stat-lbl">Résultats</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOUND SIMULATOR -->
+<section class="sound-sim-section" id="simulator">
+  <div class="section-header fade-up">
+    <span class="section-tag">Simulateur interactif</span>
+    <h2 class="section-title">Simulez votre<br><em>réduction sonore.</em></h2>
+  </div>
+  <div class="sound-sim-wrap fade-up">
+    <div class="sim-title">Choisissez votre environnement</div>
+    <div class="sim-env-btns">
+      <button class="sim-env active" onclick="setSim(this,'metro',85)">🚇 Métro Paris</button>
+      <button class="sim-env" onclick="setSim(this,'bureau',68)">💼 Open space</button>
+      <button class="sim-env" onclick="setSim(this,'voisins',72)">🏠 Voisins</button>
+      <button class="sim-env" onclick="setSim(this,'rue',78)">🚗 Rue</button>
+      <button class="sim-env" onclick="setSim(this,'nuit',55)">🌙 Nuit</button>
+    </div>
+    <div class="sim-title" style="margin-top:8px;">Votre kit</div>
+    <div class="sim-kit-select">
+      <button class="sim-kit active" onclick="setKit(this,'none',0)">Sans kit</button>
+      <button class="sim-kit" onclick="setKit(this,'focus',18)">Focus Master (-18dB)</button>
+      <button class="sim-kit" onclick="setKit(this,'transit',22)">Transit Peace (-22dB)</button>
+      <button class="sim-kit" onclick="setKit(this,'room',28)">Room Soundproofer (-28dB)</button>
+      <button class="sim-kit" onclick="setKit(this,'allinone',35)">All-in-One (-35dB)</button>
+    </div>
+    <div class="sim-meter">
+      <canvas class="sim-meter-canvas" id="simCanvas"></canvas>
+      <div class="sim-db-display">
+        <div>
+          <div class="sim-db-val" id="simDbVal">85</div>
+          <div class="sim-db-label">dB ambiant</div>
+        </div>
+        <div style="margin-left:24px;">
+          <div class="sim-db-val" style="color:white;font-size:36px" id="simDbAfter">85</div>
+          <div class="sim-db-label">dB ressenti</div>
+        </div>
+        <div style="margin-left:auto;text-align:right;">
+          <div class="sim-reduction" id="simReduction">-0dB</div>
+          <div class="sim-reduction-label">réduction</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL FEED -->
+<section class="social-section">
+  <div class="section-header fade-up">
+    <span class="section-tag" style="color:var(--jaune)">Communauté</span>
+    <h2 class="section-title" style="color:white">Ils partagent leur<br><em style="color:var(--jaune)">silence.</em></h2>
+  </div>
+  <div class="social-grid fade-up">
+    <div class="social-post" style="background:#1a1a2e"><span>🎧</span><div class="social-overlay"><div class="social-overlay-name">@camille_r</div><div class="social-overlay-loc">Paris 11e</div></div></div>
+    <div class="social-post" style="background:#1a2e1a"><span>😴</span><div class="social-overlay"><div class="social-overlay-name">@thomas.dev</div><div class="social-overlay-loc">Paris 9e</div></div></div>
+    <div class="social-post" style="background:#2e1a1a"><span>📚</span><div class="social-overlay"><div class="social-overlay-name">@ines_b</div><div class="social-overlay-loc">Boulogne</div></div></div>
+    <div class="social-post" style="background:#1a2a2e"><span>🏠</span><div class="social-overlay"><div class="social-overlay-name">@lucas.v</div><div class="social-overlay-loc">Paris 17e</div></div></div>
+    <div class="social-post" style="background:#2e2a1a"><span>🌿</span><div class="social-overlay"><div class="social-overlay-name">@marie_p</div><div class="social-overlay-loc">Vincennes</div></div></div>
+    <div class="social-post" style="background:#2e1a2e"><span>☕</span><div class="social-overlay"><div class="social-overlay-name">@alex_j</div><div class="social-overlay-loc">Paris 5e</div></div></div>
+    <div class="social-post" style="background:#1e1e1e"><span>🚇</span><div class="social-overlay"><div class="social-overlay-name">@nadia_k</div><div class="social-overlay-loc">Montreuil</div></div></div>
+    <div class="social-post" style="background:#1a2e2a"><span>🧘</span><div class="social-overlay"><div class="social-overlay-name">@pierre_m</div><div class="social-overlay-loc">Paris 6e</div></div></div>
+    <div class="social-post" style="background:#2a1e1a"><span>✍️</span><div class="social-overlay"><div class="social-overlay-name">@sarah_w</div><div class="social-overlay-loc">Paris 20e</div></div></div>
+    <div class="social-post" style="background:#1a1e2e"><span>🎵</span><div class="social-overlay"><div class="social-overlay-name">@david_l</div><div class="social-overlay-loc">Levallois</div></div></div>
+  </div>
+</section>
+
+<!-- CALCULATEUR SANTÉ -->
+<section class="calc-section" id="calculator">
+  <div class="section-header fade-up" style="text-align:left;">
+    <span class="section-tag" style="color:rgba(255,255,255,0.5)">Impact réel</span>
+    <h2 class="section-title" style="color:white">Calculez le coût<br><em style="color:var(--jaune)">du bruit.</em></h2>
+  </div>
+  <div class="calc-layout fade-up">
+    <div class="calc-form">
+      <div>
+        <div class="calc-label">Heures exposé au bruit / jour : <strong id="calcHours">8h</strong></div>
+        <input type="range" class="calc-slider" min="1" max="16" value="8" id="sliderHours" oninput="updateCalc()">
+      </div>
+      <div>
+        <div class="calc-label">Niveau sonore moyen : <strong id="calcDb">75 dB</strong></div>
+        <input type="range" class="calc-slider" min="55" max="95" value="75" id="sliderDb" oninput="updateCalc()">
+      </div>
+      <div>
+        <div class="calc-label">Jours par semaine exposé : <strong id="calcDays">5j</strong></div>
+        <input type="range" class="calc-slider" min="1" max="7" value="5" id="sliderDays" oninput="updateCalc()">
+      </div>
+      <p style="font-size:12px;opacity:0.6;line-height:1.7;margin-top:8px;">Basé sur les études de l'OMS sur l'impact du bruit chronique : troubles du sommeil, stress, perte de concentration et risques cardiaques.</p>
+    </div>
+    <div class="calc-result">
+      <div class="calc-result-title">Votre bilan sonore annuel</div>
+      <div class="calc-metric"><div class="calc-metric-val" id="calcHoursYear">0h</div><div class="calc-metric-lbl">Heures d'exposition / an</div></div>
+      <div class="calc-metric"><div class="calc-metric-val" id="calcRisk">Modéré</div><div class="calc-metric-lbl">Niveau de risque santé</div></div>
+      <div class="calc-metric"><div class="calc-metric-val" id="calcSaving" style="color:#4ade80">0€</div><div class="calc-metric-lbl">Économies santé potentielles / an</div></div>
+      <button class="btn-primary" style="margin-top:16px;width:100%;" onclick="document.getElementById('quiz').scrollIntoView({behavior:'smooth'})">Trouvez mon kit →</button>
+    </div>
+  </div>
+</section>
+
+<!-- AMBIENT SOUND PLAYER -->
+<section class="ambient-section" id="ambient">
+  <div class="section-header fade-up">
+    <span class="section-tag" style="color:var(--jaune)">Sons apaisants</span>
+    <h2 class="section-title">Votre bulle<br>sonore <em style="color:var(--jaune)">personnelle.</em></h2>
+    <p style="font-size:14px;opacity:0.45;margin-top:12px;color:white;">Découvrez l'effet masquant avant d'acheter.</p>
+  </div>
+  <div class="ambient-grid">
+    <div class="ambient-card" id="amb-white">
+      <div class="ambient-card-bg" style="background:radial-gradient(circle at 50% 50%,rgba(232,93,38,0.15),transparent)"></div>
+      <span class="ambient-icon">🌫️</span>
+      <div class="ambient-name">Bruit Blanc</div>
+      <div class="ambient-desc">Le classique pour se concentrer. Masque tous les bruits de fond.</div>
+      <div class="ambient-controls">
+        <button class="ambient-play-btn" onclick="toggleAmbient('white',this)" id="btn-white">▶</button>
+        <input type="range" class="ambient-vol" min="0" max="1" step="0.01" value="0.5" oninput="setAmbientVol('white',this.value)">
+        <div class="ambient-viz" id="viz-white"><div class="amb-bar" style="height:10px"></div><div class="amb-bar" style="height:16px"></div><div class="amb-bar" style="height:8px"></div><div class="amb-bar" style="height:20px"></div><div class="amb-bar" style="height:12px"></div></div>
+      </div>
+    </div>
+    <div class="ambient-card" id="amb-rain">
+      <div class="ambient-card-bg" style="background:radial-gradient(circle at 50% 50%,rgba(27,107,107,0.2),transparent)"></div>
+      <span class="ambient-icon">🌧️</span>
+      <div class="ambient-name">Pluie</div>
+      <div class="ambient-desc">Son de pluie douce. Parfait pour le sommeil et la relaxation.</div>
+      <div class="ambient-controls">
+        <button class="ambient-play-btn" onclick="toggleAmbient('rain',this)" id="btn-rain">▶</button>
+        <input type="range" class="ambient-vol" min="0" max="1" step="0.01" value="0.5" oninput="setAmbientVol('rain',this.value)">
+        <div class="ambient-viz" id="viz-rain"><div class="amb-bar" style="height:10px"></div><div class="amb-bar" style="height:16px"></div><div class="amb-bar" style="height:8px"></div><div class="amb-bar" style="height:20px"></div><div class="amb-bar" style="height:12px"></div></div>
+      </div>
+    </div>
+    <div class="ambient-card" id="amb-cafe">
+      <div class="ambient-card-bg" style="background:radial-gradient(circle at 50% 50%,rgba(242,183,5,0.12),transparent)"></div>
+      <span class="ambient-icon">☕</span>
+      <div class="ambient-name">Café</div>
+      <div class="ambient-desc">Brouhaha de café parisien. Booste la créativité selon les études.</div>
+      <div class="ambient-controls">
+        <button class="ambient-play-btn" onclick="toggleAmbient('cafe',this)" id="btn-cafe">▶</button>
+        <input type="range" class="ambient-vol" min="0" max="1" step="0.01" value="0.5" oninput="setAmbientVol('cafe',this.value)">
+        <div class="ambient-viz" id="viz-cafe"><div class="amb-bar" style="height:10px"></div><div class="amb-bar" style="height:16px"></div><div class="amb-bar" style="height:8px"></div><div class="amb-bar" style="height:20px"></div><div class="amb-bar" style="height:12px"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EQUALIZER -->
+<section class="eq-section" id="equalizer">
+  <div class="section-header fade-up">
+    <span class="section-tag">Égaliseur interactif</span>
+    <h2 class="section-title">Sculptez votre<br><em>profil sonore.</em></h2>
+  </div>
+  <div class="eq-wrap fade-up">
+    <div class="eq-title">ÉGALISEUR 8 BANDES</div>
+    <div class="eq-sub">Glissez les curseurs verticaux pour simuler votre courbe d'égalisation</div>
+    <div class="eq-bands">
+      <div class="eq-band"><div class="eq-val" id="eqv-0">0</div><div class="eq-slider-wrap"><input type="range" class="eq-slider" min="-12" max="12" value="0" oninput="updateEq(0,this.value)"></div><div class="eq-freq">63Hz</div></div>
+      <div class="eq-band"><div class="eq-val" id="eqv-1">0</div><div class="eq-slider-wrap"><input type="range" class="eq-slider" min="-12" max="12" value="0" oninput="updateEq(1,this.value)"></div><div class="eq-freq">125Hz</div></div>
+      <div class="eq-band"><div class="eq-val" id="eqv-2">0</div><div class="eq-slider-wrap"><input type="range" class="eq-slider" min="-12" max="12" value="0" oninput="updateEq(2,this.value)"></div><div class="eq-freq">250Hz</div></div>
+      <div class="eq-band"><div class="eq-val" id="eqv-3">0</div><div class="eq-slider-wrap"><input type="range" class="eq-slider" min="-12" max="12" value="0" oninput="updateEq(3,this.value)"></div><div class="eq-freq">500Hz</div></div>
+      <div class="eq-band"><div class="eq-val" id="eqv-4">0</div><div class="eq-slider-wrap"><input type="range" class="eq-slider" min="-12" max="12" value="0" oninput="updateEq(4,this.value)"></div><div class="eq-freq">1kHz</div></div>
+      <div class="eq-band"><div class="eq-val" id="eqv-5">0</div><div class="eq-slider-wrap"><input type="range" class="eq-slider" min="-12" max="12" value="0" oninput="updateEq(5,this.value)"></div><div class="eq-freq">2kHz</div></div>
+      <div class="eq-band"><div class="eq-val" id="eqv-6">0</div><div class="eq-slider-wrap"><input type="range" class="eq-slider" min="-12" max="12" value="0" oninput="updateEq(6,this.value)"></div><div class="eq-freq">4kHz</div></div>
+      <div class="eq-band"><div class="eq-val" id="eqv-7">0</div><div class="eq-slider-wrap"><input type="range" class="eq-slider" min="-12" max="12" value="0" oninput="updateEq(7,this.value)"></div><div class="eq-freq">8kHz</div></div>
+    </div>
+    <div class="eq-canvas-wrap"><canvas id="eqCanvas" height="80"></canvas></div>
+    <div class="eq-presets">
+      <button class="eq-preset active" onclick="setEqPreset('flat',this)">Plat</button>
+      <button class="eq-preset" onclick="setEqPreset('bass',this)">Bass Boost</button>
+      <button class="eq-preset" onclick="setEqPreset('vocal',this)">Vocal</button>
+      <button class="eq-preset" onclick="setEqPreset('sleep',this)">Sommeil</button>
+      <button class="eq-preset" onclick="setEqPreset('focus',this)">Concentration</button>
+      <button class="eq-preset" onclick="setEqPreset('antiRumble',this)">Anti-Rumble</button>
+    </div>
+  </div>
+</section>
+
+<!-- FREQUENCY TEST -->
+<section class="freq-section" id="freqtest">
+  <div class="section-header fade-up">
+    <span class="section-tag">Test auditif</span>
+    <h2 class="section-title">Entendez-vous<br><em style="color:var(--jaune)">ces fréquences ?</em></h2>
+    <p style="font-size:14px;opacity:0.65;margin-top:12px;">Testez votre ouïe. Les hautes fréquences sont les premières à disparaître en cas de dommage auditif.</p>
+  </div>
+  <div class="freq-test-wrap fade-up">
+    <div class="freq-test-card">
+      <div class="freq-display" id="freqVal">—</div>
+      <div class="freq-hz" id="freqHzLabel">Appuyez sur Démarrer</div>
+      <canvas class="freq-wave-preview" id="freqWaveCanvas" width="400" height="60"></canvas>
+      <div class="freq-btns">
+        <button class="freq-btn" onclick="startFreqTest()" id="freqStartBtn">▶ Démarrer le test</button>
+        <button class="freq-btn" onclick="freqHeard(true)" id="freqYes" style="display:none;background:rgba(74,222,128,0.2);border-color:rgba(74,222,128,0.4);">✓ J'entends</button>
+        <button class="freq-btn" onclick="freqHeard(false)" id="freqNo" style="display:none;background:rgba(192,57,43,0.2);border-color:rgba(192,57,43,0.4);">✗ Je n'entends pas</button>
+      </div>
+      <div class="freq-result" id="freqResult">Testez votre capacité à entendre différentes fréquences. Utilisez des écouteurs pour un résultat précis.</div>
+      <div class="freq-progress" id="freqProgress"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MICROPHONE dB METER -->
+<section class="mic-section" id="micmeter">
+  <div class="section-header fade-up">
+    <span class="section-tag">En temps réel</span>
+    <h2 class="section-title">Mesurez le bruit<br><em>autour de vous.</em></h2>
+  </div>
+  <div class="mic-wrap fade-up">
+    <div class="mic-meter-box">
+      <div class="mic-level safe" id="micLevel">— </div>
+      <div class="mic-unit" style="color:white">dB</div>
+      <div class="mic-bar-wrap"><div class="mic-bar-fill" id="micBarFill"></div></div>
+      <div class="mic-history" id="micHistory"></div>
+      <div class="mic-status-text" id="micStatus">Cliquez pour activer le micro</div>
+      <button class="mic-start-btn" id="micStartBtn" onclick="startMicMeter()">🎤 Activer le micro</button>
+      <div class="mic-disclaimer">Votre microphone n'est jamais enregistré. Mesure locale uniquement. Requiert votre autorisation.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section" id="faq">
+  <div class="section-header fade-up">
+    <span class="section-tag">Questions fréquentes</span>
+    <h2 class="section-title">Tout ce que vous<br><em>voulez savoir.</em></h2>
+  </div>
+  <div class="faq-wrap fade-up">
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Comment choisir le bon kit ?<span class="faq-arrow">+</span></button>
+      <div class="faq-a"><div class="faq-a-inner">Utilisez notre diagnostic IA en haut de page — il vous pose 2 questions et recommande le kit adapté à votre situation. Si vous avez plusieurs sources de bruit, l'All-in-One couvre tous les cas.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Quelle est la politique de retour ?<span class="faq-arrow">+</span></button>
+      <div class="faq-a"><div class="faq-a-inner">Satisfait ou remboursé pendant 30 jours. Si le kit ne correspond pas à vos attentes, retournez-le sans frais et nous procédons au remboursement intégral sous 5 jours ouvrés.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Les kits sont-ils faciles à installer ?<span class="faq-arrow">+</span></button>
+      <div class="faq-a"><div class="faq-a-inner">Tous nos kits incluent un guide d'installation illustré étape par étape. L'installation prend généralement 10 à 20 minutes. Nos tutoriels vidéo sont également disponibles sur le site.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Quel est le délai de livraison ?<span class="faq-arrow">+</span></button>
+      <div class="faq-a"><div class="faq-a-inner">Livraison gratuite en 48h en Île-de-France, 3 à 5 jours pour le reste de la France. Emballage éco-responsable, expédié depuis notre entrepôt parisien.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Puis-je combiner plusieurs kits ?<span class="faq-arrow">+</span></button>
+      <div class="faq-a"><div class="faq-a-inner">Absolument. Vous pouvez utiliser notre configurateur pour composer un kit sur-mesure, ou commander plusieurs kits avec une remise automatique de 10% à partir de 2 kits achetés.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Les produits sont-ils éco-responsables ?<span class="faq-arrow">+</span></button>
+      <div class="faq-a"><div class="faq-a-inner">Oui. Nous privilégions des matériaux recyclés ou biosourcés. Les emballages sont 100% recyclables. Nous plantons un arbre pour chaque commande dans le cadre de notre partenariat avec Reforest'Action.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter-section">
+  <div class="fade-up"><div class="nl-title">Silence en avant-première.</div><div class="nl-sub">Rejoignez 2 400 Parisiens qui reçoivent nos conseils anti-bruit et offres exclusives.</div></div>
+  <div class="fade-up"><div class="nl-form"><input type="email" class="nl-input" placeholder="votre@email.com"><button class="nl-btn">S'inscrire →</button></div></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">QUIET<span>KIT</span></div>
+      <p class="footer-tagline">Le silence n'est plus un luxe. QuietKit rend le calme accessible à tous les Parisiens.</p>
+      <div class="footer-socials">
+        <div class="social-btn">📸</div><div class="social-btn">🐦</div><div class="social-btn">💼</div><div class="social-btn">🎵</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Produits</h4>
+      <ul><li><a href="#">Focus Master Kit</a></li><li><a href="#">Transit Peace Kit</a></li><li><a href="#">Room Soundproofer</a></li><li><a href="#">All-in-One Kit</a></li><li><a href="#">Kit Custom</a></li></ul>
+    </div>
+    <div class="footer-col">
+      <h4>Informations</h4>
+      <ul><li><a href="#">Notre histoire</a></li><li><a href="#">Tutoriels vidéo</a></li><li><a href="#">Livraison & retours</a></li><li><a href="#">FAQ</a></li><li><a href="#">Contact</a></li></ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 QuietKit — Paris, France</div>
+    <div class="footer-badges"><div class="f-badge">🔒 Paiement sécurisé</div><div class="f-badge">🌿 Éco-responsable</div><div class="f-badge">🇫🇷 Made in France</div></div>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cursor'),ring=document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function ar(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ar);})();
+
+// INTRO
+setTimeout(()=>document.getElementById('intro').classList.add('hidden'),2300);
+// Fallback : si la page met trop de temps (fonts bloquées, offline), on force la fermeture
+window.addEventListener('load', ()=>setTimeout(()=>document.getElementById('intro').classList.add('hidden'),800));
+
+// NAV
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>40));
+
+// LIVE dB
+const dbData=[{v:'65dB',s:'Modéré'},{v:'73dB',s:'Bruyant'},{v:'81dB',s:'Très bruyant'},{v:'69dB',s:'Bruyant'},{v:'77dB',s:'Bruyant'},{v:'58dB',s:'Acceptable'}];
+let dbi=0;
+setInterval(()=>{dbi=(dbi+1)%dbData.length;const d=dbData[dbi];const el=document.getElementById('liveDb');el.style.opacity=0;setTimeout(()=>{el.textContent=d.v;el.style.opacity=1;document.getElementById('dbStatus').textContent='· '+d.s;},250);},2500);
+document.getElementById('liveDb').style.transition='opacity 0.25s';
+
+// LIVE STOCK
+const stocks=['23 kits vendus cette semaine','Marie (Paris 11e) vient de commander','⚠️ 12 All-in-One restants','Thomas (Boulogne) vient de commander','3 personnes regardent ce kit'];
+let si=0;
+setInterval(()=>{si=(si+1)%stocks.length;const el=document.getElementById('stockText');el.style.opacity=0;setTimeout(()=>{el.textContent=stocks[si];el.style.opacity=1;},300);},4000);
+document.getElementById('stockText').style.transition='opacity 0.3s';
+
+// COUNTER ANIM
+const cobs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){const t=parseInt(e.target.dataset.target);if(t){let c=0;const step=t/60;const timer=setInterval(()=>{c=Math.min(c+step,t);e.target.textContent=Math.floor(c)+(t<=100?'%':'');if(c>=t)clearInterval(timer);},16);}cobs.unobserve(e.target);}});},{threshold:0.5});
+document.querySelectorAll('[data-target]').forEach(el=>cobs.observe(el));
+
+// FADE UP
+const fobs=new IntersectionObserver(entries=>{entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*60);}});},{threshold:0.08});
+document.querySelectorAll('.fade-up').forEach(el=>fobs.observe(el));
+
+// WAVE CANVAS
+const wc=document.getElementById('waveCanvas'),wctx=wc.getContext('2d');
+function resizeWC(){wc.width=wc.offsetWidth;wc.height=wc.offsetHeight;}resizeWC();window.addEventListener('resize',resizeWC);
+let wt=0;
+(function dw(){wctx.clearRect(0,0,wc.width,wc.height);
+for(let w=0;w<4;w++){wctx.globalAlpha=0.12-w*0.025;wctx.strokeStyle='#E85D26';wctx.lineWidth=1.5;wctx.beginPath();
+for(let x=0;x<wc.width;x++){const y=wc.height/2+Math.sin((x*0.008)+(wt*0.025)+(w*1.1))*((wc.height/3.5)*(1-w*0.18));x===0?wctx.moveTo(x,y):wctx.lineTo(x,y);}wctx.stroke();}
+wt++;requestAnimationFrame(dw);})();
+
+// CITY MAP
+const cm=document.getElementById('cityMap'),cmc=cm.getContext('2d');
+cm.width=500;cm.height=500;
+const zones=[
+  {x:250,y:250,r:35,color:'rgba(239,68,68,0.8)',label:'Châtelet',db:'82dB'},
+  {x:290,y:220,r:28,color:'rgba(239,68,68,0.65)',label:'Opéra',db:'79dB'},
+  {x:310,y:265,r:30,color:'rgba(249,115,22,0.7)',label:'Bastille',db:'76dB'},
+  {x:230,y:280,r:25,color:'rgba(249,115,22,0.65)',label:'St-Michel',db:'74dB'},
+  {x:200,y:220,r:22,color:'rgba(234,179,8,0.7)',label:'Montmartre',db:'71dB'},
+  {x:340,y:190,r:20,color:'rgba(234,179,8,0.65)',label:'République',db:'72dB'},
+  {x:160,y:260,r:20,color:'rgba(34,197,94,0.65)',label:'Passy',db:'62dB'},
+  {x:370,y:300,r:22,color:'rgba(234,179,8,0.6)',label:'Nation',db:'70dB'},
+  {x:220,y:340,r:18,color:'rgba(34,197,94,0.7)',label:'Montrouge',db:'60dB'},
+  {x:120,y:300,r:18,color:'rgba(34,197,94,0.75)',label:'Boulogne',db:'58dB'},
+];
+let mapT=0;
+(function drawCity(){
+  cmc.clearRect(0,0,500,500);
+  // Background
+  cmc.fillStyle='#111';cmc.fillRect(0,0,500,500);
+  // Grid
+  cmc.strokeStyle='rgba(255,255,255,0.04)';cmc.lineWidth=1;
+  for(let i=0;i<500;i+=40){cmc.beginPath();cmc.moveTo(i,0);cmc.lineTo(i,500);cmc.stroke();cmc.beginPath();cmc.moveTo(0,i);cmc.lineTo(500,i);cmc.stroke();}
+  // Seine river
+  cmc.beginPath();cmc.moveTo(50,280);
+  for(let x=50;x<450;x++){const y=280+Math.sin(x*0.02+mapT*0.01)*15;cmc.lineTo(x,y);}
+  cmc.strokeStyle='rgba(27,107,107,0.4)';cmc.lineWidth=12;cmc.stroke();
+  // Zones
+  zones.forEach((z,i)=>{
+    const pulse=1+Math.sin(mapT*0.04+i)*0.08;
+    const grad=cmc.createRadialGradient(z.x,z.y,0,z.x,z.y,z.r*pulse);
+    grad.addColorStop(0,z.color);grad.addColorStop(1,'transparent');
+    cmc.beginPath();cmc.arc(z.x,z.y,z.r*pulse,0,Math.PI*2);
+    cmc.fillStyle=grad;cmc.fill();
+    cmc.fillStyle='rgba(255,255,255,0.7)';cmc.font='9px DM Sans';cmc.textAlign='center';
+    cmc.fillText(z.label,z.x,z.y+z.r+14);
+  });
+  mapT++;requestAnimationFrame(drawCity);
+})();
+
+// VIDEO MODAL
+function openVideo(title,desc,icon,duration){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalDesc').textContent=desc;
+  document.getElementById('modalIcon').textContent=icon;
+  document.getElementById('videoModal').classList.add('open');
+}
+function closeVideoModal(){document.getElementById('videoModal').classList.remove('open');}
+document.getElementById('videoModal').addEventListener('click',function(e){if(e.target===this)closeVideoModal();});
+
+// QUIZ
+let qStep=0,qKey='';
+const qRes={
+  traffic:{name:'Transit Peace Kit',desc:'Conçu pour les basses fréquences du métro et de la circulation.',tags:['Écouteurs ANC','Embouts mémoire','Oreiller'],price:49,old:65,icon:'🚇'},
+  neighbors:{name:'Room Soundproofer',desc:'Isolez votre espace des voisins et nuisances extérieures.',tags:['Panneaux mousse','Joint porte','Film fenêtre'],price:59,old:75,icon:'🏠'},
+  office:{name:'Focus Master Kit',desc:'Concentration maximale en open space et bibliothèque.',tags:['Bouchons HF','Écran bureau','Bruit blanc'],price:39,old:55,icon:'📚'},
+  all:{name:'All-in-One QuietKit',desc:'Protection 360° — le kit ultime pour Parisiens multi-exposés.',tags:['Kit complet','Détecteur dB','App'],price:89,old:110,icon:'⚡'}
+};
+function qAnswer(key,label,icon){
+  const msgs=document.getElementById('quizMsgs'),opts=document.getElementById('quizOpts');
+  const u=document.createElement('div');u.className='msg msg-user';
+  u.innerHTML=`<div class="msg-av">${icon}</div><div class="bubble">${label}</div>`;
+  msgs.appendChild(u);opts.style.display='none';
+  document.getElementById('qPbar').style.width='50%';
+  const t=document.createElement('div');t.className='typing-row';
+  t.innerHTML=`<div class="msg-av" style="background:var(--gris2)">🤖</div><div class="typing-bubbles"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>`;
+  msgs.appendChild(t);msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{t.remove();
+    if(qStep===0){qStep=1;qKey=key;document.getElementById('qProgressLbl').textContent='Étape 2 / 2';
+      const b=document.createElement('div');b.className='msg msg-bot';
+      b.innerHTML=`<div class="msg-av">🤖</div><div class="bubble">Compris ! Et votre <strong>besoin principal</strong> ?</div>`;
+      msgs.appendChild(b);msgs.scrollTop=msgs.scrollHeight;
+      opts.style.display='grid';
+      opts.innerHTML=`<button class="qopt" onclick="qAnswer('${key}','Mieux dormir','😴')"><span class="qopt-icon">😴</span>Mieux dormir</button><button class="qopt" onclick="qAnswer('${key}','Me concentrer','🎯')"><span class="qopt-icon">🎯</span>Me concentrer</button><button class="qopt" onclick="qAnswer('${key}','Télétravail','💻')"><span class="qopt-icon">💻</span>Télétravail</button><button class="qopt" onclick="qAnswer('${key}','Transports','🚇')"><span class="qopt-icon">🚇</span>Transports calmes</button>`;
+    } else {
+      document.getElementById('qPbar').style.width='100%';document.getElementById('qProgressLbl').textContent='✓ Analyse terminée';
+      const r=qRes[qKey];const b=document.createElement('div');b.className='msg msg-bot';
+      b.innerHTML=`<div class="msg-av">🤖</div><div class="bubble">Voici votre kit recommandé 👇</div>`;
+      msgs.appendChild(b);msgs.scrollTop=msgs.scrollHeight;
+      setTimeout(()=>{const rb=document.getElementById('quizResultBox');rb.style.display='block';
+        rb.innerHTML=`<div class="rbox"><div class="r-badge">Kit recommandé</div><div class="r-name">${r.icon} ${r.name}</div><div class="r-desc">${r.desc}</div><div class="r-tags">${r.tags.map(x=>`<span class="rtag">${x}</span>`).join('')}</div><div class="r-price-row"><div class="r-price">${r.price}€</div><div class="r-old">${r.old}€</div></div><div class="r-sub">Livraison gratuite · 30j remboursé</div><button class="btn-r" onclick="addToCart('${r.name}',${r.price},'${r.icon}')">Ajouter au panier →</button></div>`;
+        rb.scrollIntoView({behavior:'smooth',block:'nearest'});},500);
+    }
+  },1400);
+}
+
+// BUILDER PRODUCTS
+const builderItems=[
+  {id:'earplug',icon:'🔇',name:'Bouchons haute-fidélité',desc:'Atténuation jusqu\'à 27dB',price:9},
+  {id:'panels',icon:'🧱',name:'Panneaux mousse acoustique',desc:'Pack de 6 panneaux 30×30cm',price:19},
+  {id:'door',icon:'🚪',name:'Joint de porte anti-bruit',desc:'5m de joint haute densité',price:12},
+  {id:'anc',icon:'🎧',name:'Écouteurs ANC',desc:'Réduction active -35dB',price:29},
+  {id:'white',icon:'🌊',name:'Machine bruit blanc',desc:'15 sons naturels, minuterie',price:22},
+  {id:'shield',icon:'🛡️',name:'Écran acoustique bureau',desc:'Panneau de feutre 60×40cm',price:24},
+  {id:'film',icon:'🪟',name:'Film acoustique fenêtre',desc:'1m² film anti-vibration',price:16},
+  {id:'db',icon:'📊',name:'Détecteur de décibels',desc:'Mesure précise 30-130dB',price:18},
+];
+let builderSelected=new Set();
+function renderBuilder(){
+  document.getElementById('builderProducts').innerHTML=builderItems.map(p=>`
+    <div class="product-tile ${builderSelected.has(p.id)?'selected':''}" onclick="toggleProduct('${p.id}')">
+      <div class="pt-check">✓</div>
+      <span class="pt-icon">${p.icon}</span>
+      <div class="pt-name">${p.name}</div>
+      <div class="pt-desc">${p.desc}</div>
+      <div class="pt-price">${p.price}€</div>
+    </div>`).join('');
+  updateBuilderSummary();
+}
+function toggleProduct(id){
+  if(builderSelected.has(id))builderSelected.delete(id);else builderSelected.add(id);
+  renderBuilder();
+}
+function updateBuilderSummary(){
+  const items=builderItems.filter(p=>builderSelected.has(p.id));
+  const total=items.reduce((s,i)=>s+i.price,0);
+  const sc=document.getElementById('summaryContent');
+  const sf=document.getElementById('summaryFooter');
+  if(items.length===0){sc.innerHTML='<div class="summary-empty"><div class="summary-empty-icon">📦</div><div>Sélectionnez des produits</div></div>';sf.style.display='none';}
+  else{
+    sc.innerHTML='<div class="summary-items">'+items.map(i=>`<div class="si"><span class="si-icon">${i.icon}</span><span class="si-name">${i.name}</span><span class="si-price">${i.price}€</span><button class="si-remove" onclick="toggleProduct('${i.id}');event.stopPropagation()">✕</button></div>`).join('')+'</div>';
+    document.getElementById('builderTotal').textContent=total+'€';
+    const saving=items.length>=3?Math.round(total*0.1):0;
+    document.getElementById('builderSavings').textContent=saving>0?`🎉 Vous économisez ${saving}€ (remise kit -10%)` :'Ajoutez 3 produits ou plus pour -10%';
+    sf.style.display='block';
+  }
+}
+function addBuilderToCart(){
+  const items=builderItems.filter(p=>builderSelected.has(p.id));
+  if(!items.length)return;
+  const total=items.reduce((s,i)=>s+i.price,0);
+  addToCart('Kit Custom ('+items.length+' produits)',total,'🔧');
+  builderSelected.clear();renderBuilder();
+}
+renderBuilder();
+
+// CART
+let cart=[];
+function addToCart(name,price,icon){
+  const ex=cart.find(i=>i.name===name);
+  if(ex)ex.qty++;else cart.push({name,price,icon,qty:1});
+  updateCartUI();openCart();showToast(name+' ajouté !');
+}
+function updateCartUI(){
+  const count=cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cartCount').textContent=count;
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('cartTotal').textContent=total+'€';
+  const wrap=document.getElementById('cartItemsWrap'),foot=document.getElementById('cartFoot');
+  if(!cart.length){wrap.innerHTML='<div class="cart-empty"><div class="cart-empty-icon">🛒</div><div>Panier vide</div></div>';foot.style.display='none';}
+  else{wrap.innerHTML=cart.map((it,i)=>`<div class="cart-item"><div class="cart-item-icon">${it.icon}</div><div><div class="cart-item-name">${it.name}</div><div class="cart-item-price">${it.price}€ × ${it.qty}</div></div><button class="cart-item-remove" onclick="removeFromCart(${i})">✕</button></div>`).join('');foot.style.display='block';}
+}
+function removeFromCart(i){cart.splice(i,1);updateCartUI();if(!cart.length)closeCart();}
+function openCart(){document.getElementById('cartDrawer').classList.add('open');document.getElementById('overlay').classList.add('show');}
+function closeCart(){document.getElementById('cartDrawer').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+function showToast(msg){const t=document.getElementById('toast');document.getElementById('toastText').textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+// ╔══════════════════════════════════════════════════════════════╗
+// ║              VRAI CHATBOT IA — POWERED BY CLAUDE            ║
+// ╚══════════════════════════════════════════════════════════════╝
+
+// ── Historique de conversation ──
+const chatHistory = [];
+const heroChatHistory = [];
+
+const SYSTEM_PROMPT = `Tu es Sona, l'assistante IA de QuietKit — une marque parisienne de kits anti-bruit modulaires.
+
+PERSONNALITÉ :
+- Chaleureuse, directe, légèrement parisienne mais jamais snob
+- Tu tutoies naturellement
+- Tu utilises quelques emojis mais sans en abuser
+- Tu es concise : max 3-4 phrases par réponse sauf si on te demande plus de détail
+- Tu peux parler de n'importe quel sujet, pas seulement le bruit
+- Tu es honnête : si tu ne sais pas quelque chose, tu le dis
+
+PRODUITS QUIETKIT (mémorise bien ces infos) :
+- Focus Master Kit (39€) : Bouchons haute-fidélité + écran acoustique bureau + cache-oreilles passifs + machine bruit blanc → pour étudiants, télétravail, open space
+- Transit Peace Kit (49€) : Écouteurs ANC + embouts mémoire de forme + oreiller acoustique + clip anti-bruit → pour métro, RER, transports
+- Room Soundproofer (59€) : Panneaux mousse acoustique + joint de porte haute densité + film acoustique fenêtre + décibelmètre → pour appartements, voisins bruyants
+- All-in-One QuietKit (89€) : Tout ce qui précède + machine bruit blanc premium + détecteur décibels + accès app → protection 360°
+- Kit Custom : à partir de 9€, on compose soi-même son kit
+
+INFOS PRATIQUES :
+- Livraison : gratuite, 48h en Île-de-France, 3-5 jours France entière
+- Retours : satisfait ou remboursé 30 jours
+- Offre flash en cours : -20% avec le code SILENCE20
+- Installation : 10-20 min, guide inclus + tutoriels vidéo sur le site
+- Écologique : emballages recyclables, 1 arbre planté par commande
+
+RÈGLE IMPORTANTE :
+Si quelqu'un pose une question qui n'a rien à voir avec QuietKit (recette de cuisine, aide en code, blague, conseil de vie, etc.) → réponds normalement et utilement, puis tu peux brièvement mentionner QuietKit si c'est naturel. Tu n'es pas limité au sujet du bruit.`;
+
+async function callGroq(history, onChunk) {
+  const apiKey = localStorage.getItem('qk_api_key') || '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';
+
+  const groqMessages = [{ role: 'system', content: SYSTEM_PROMPT }, ...history];
+
+  let response;
+  try {
+    response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + apiKey
+      },
+      body: JSON.stringify({
+        model: "llama-3.1-8b-instant",
+        max_tokens: 800,
+        messages: groqMessages
+      })
+    });
+  } catch (networkErr) {
+    throw new Error('network');
+  }
+
+  if (response.status === 401) {
+    localStorage.removeItem('qk_api_key');
+    showApiKeyModal();
+    throw new Error('invalid_key');
+  }
+  if (response.status === 429) throw new Error('rate_limit');
+  if (!response.ok) {
+    const errBody = await response.text();
+    console.error('Groq error:', response.status, errBody);
+    throw new Error('api_' + response.status);
+  }
+
+  const data = await response.json();
+  const text = data.choices?.[0]?.message?.content || '';
+  if (!text) throw new Error('empty_response');
+
+  // Streaming progressif visuel
+  const words = text.split(' ');
+  let partial = '';
+  for (let i = 0; i < words.length; i++) {
+    partial += (i > 0 ? ' ' : '') + words[i];
+    onChunk(partial);
+    await new Promise(r => setTimeout(r, 18));
+  }
+  return text;
+}
+
+// ── CHATBOT FLOTTANT ──
+let chatOpen = false;
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chatWindow').classList.toggle('open', chatOpen);
+  document.querySelector('.chat-badge').style.display = chatOpen ? 'none' : 'flex';
+  if (chatOpen && chatHistory.length === 0) {
+    // Message de bienvenue IA
+    setTimeout(() => addChatMsg("Salut ! 👋 Je suis <strong>Sona</strong>, l'assistante QuietKit. Je peux t'aider à trouver le bon kit, répondre à tes questions... ou juste papoter si tu veux. 😄 Qu'est-ce que je peux faire pour toi ?", 'bot'), 400);
+  }
+}
+
+function sendQuick(msg) {
+  document.getElementById('chatInput').value = msg;
+  sendChat();
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  addChatMsg(msg, 'user');
+  chatHistory.push({ role: 'user', content: msg });
+
+  // Affiche les points de frappe
+  const typingEl = addChatTyping();
+
+  try {
+    let bubbleEl = null;
+
+    const fullText = await callGroq(chatHistory, (partial) => {
+      if (!bubbleEl) {
+        typingEl.remove();
+        bubbleEl = addChatMsg('', 'bot', true);
+      }
+      bubbleEl.innerHTML = formatChatText(partial);
+      document.getElementById('chatMsgs').scrollTop = 9999;
+    });
+
+    if (!bubbleEl) {
+      typingEl.remove();
+      addChatMsg(fullText, 'bot');
+    }
+
+    chatHistory.push({ role: 'assistant', content: fullText });
+
+  } catch (e) {
+    typingEl.remove();
+    if (e.message === 'no_key') return;
+    if (e.message === 'invalid_key') {
+      addChatMsg("Ta clé Groq semble invalide. Clique sur 🔑 pour la corriger.", 'bot');
+    } else if (e.message === 'rate_limit') {
+      addChatMsg("Trop de messages d'un coup ! Attends quelques secondes et réessaie. 🙏", 'bot');
+    } else if (e.message === 'network') {
+      addChatMsg("Impossible de contacter Groq. Vérifie ta connexion internet.", 'bot');
+    } else {
+      addChatMsg("Quelque chose s'est mal passé (erreur : " + e.message + "). Réessaie !", 'bot');
+    }
+  }
+}
+
+function addChatMsg(text, role, returnBubble = false) {
+  const msgs = document.getElementById('chatMsgs');
+  const d = document.createElement('div');
+  d.className = `cmsg cmsg-${role}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'cbubble';
+  bubble.innerHTML = formatChatText(text);
+  const av = document.createElement('div');
+  av.className = 'cmsg-av';
+  av.textContent = role === 'bot' ? '🤖' : '👤';
+  if (role === 'bot') { d.appendChild(av); d.appendChild(bubble); }
+  else { d.appendChild(bubble); d.appendChild(av); }
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+  if (returnBubble) return bubble;
+}
+
+function addChatTyping() {
+  const msgs = document.getElementById('chatMsgs');
+  const t = document.createElement('div');
+  t.className = 'cmsg cmsg-bot';
+  t.innerHTML = `<div class="cmsg-av">🤖</div><div class="chat-typing-dots"><div class="ctd"></div><div class="ctd"></div><div class="ctd"></div></div>`;
+  msgs.appendChild(t);
+  msgs.scrollTop = msgs.scrollHeight;
+  return t;
+}
+
+function formatChatText(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>')
+    .replace(/`(.+?)`/g, '<code style="background:rgba(255,255,255,0.1);padding:2px 5px;border-radius:3px;font-family:monospace;font-size:11px;">$1</code>');
+}
+
+// ── HERO CHATBOT (section d'accueil) ──
+// Ce chatbot est aussi connecté à l'IA mais garde son aspect "quiz produit"
+const heroRes = {
+  traffic:{name:'Transit Peace Kit',tip:'Parfait pour le métro & la circulation',price:49,icon:'🚇'},
+  neighbors:{name:'Room Soundproofer',tip:'Bloque voisins et bruits extérieurs',price:59,icon:'🏠'},
+  office:{name:'Focus Master Kit',tip:'Concentration maximale au bureau',price:39,icon:'📚'},
+  all:{name:'All-in-One QuietKit',tip:'Protection 360° complète',price:89,icon:'⚡'}
+};
+let heroChatRIdx = 0;
+const heroChatResponses = {
+  sleep:"Pour dormir, le <strong>Room Soundproofer</strong> (59€) est parfait — il bloque jusqu'à -28dB. 😴",
+  telework:"Pour télétravailler, le <strong>Focus Master Kit</strong> (39€) inclut tout ce qu'il faut. 💻",
+  price:"Le plus abordable : <strong>Focus Master</strong> à 39€. Kit custom dès 9€. 💶",
+  delivery:"Livraison gratuite, 48h à Paris. 🚚",
+  default:["Bonne question ! Faites notre diagnostic ci-dessous pour un kit sur-mesure. 🎯","Nos kits sont livrés en 48h avec guide d'installation inclus. 📦","Satisfait ou remboursé 30 jours — zéro risque. ✅"]
+};
+
+function addHeroMsg(text, role) {
+  const msgs = document.getElementById('heroMsgs');
+  const d = document.createElement('div');
+  d.className = `hc-msg ${role}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'hc-bubble';
+  bubble.innerHTML = text;
+  const av = document.createElement('div');
+  av.className = 'hc-av-sm';
+  av.textContent = role === 'bot' ? '🤖' : '👤';
+  if (role === 'bot') { d.appendChild(av); d.appendChild(bubble); }
+  else { d.appendChild(bubble); d.appendChild(av); }
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+  return bubble;
+}
+
+function heroTyping(response, cb) {
+  const msgs = document.getElementById('heroMsgs');
+  const t = document.createElement('div');
+  t.className = 'hc-msg bot';
+  t.innerHTML = `<div class="hc-av-sm">🤖</div><div style="display:flex;gap:4px;padding:10px 14px;background:var(--gris2);border-radius:0 8px 8px 8px;"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>`;
+  msgs.appendChild(t);
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    t.remove();
+    if (response) addHeroMsg(response, 'bot');
+    if (cb) cb();
+  }, 1000);
+}
+
+function heroQ(key, label) {
+  addHeroMsg(label, 'user');
+  document.getElementById('heroQuick').style.display = 'none';
+  document.getElementById('hcProgress').style.width = '100%';
+  const r = heroRes[key];
+  heroTyping(null, () => {
+    addHeroMsg('Parfait ! Voici ton kit recommandé 👇', 'bot');
+    setTimeout(() => {
+      const msgs = document.getElementById('heroMsgs');
+      const card = document.createElement('div');
+      card.style.cssText = 'background:linear-gradient(135deg,#1B4A4A,#0d2e2e);padding:12px;margin-top:2px;animation:slideUp 0.3s ease;border-left:3px solid var(--orange);';
+      card.innerHTML = `<div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:white;letter-spacing:1px;">${r.icon} ${r.name}</div><div style="font-size:11px;opacity:0.65;color:white;margin:4px 0 8px;">${r.tip}</div><div style="display:flex;align-items:center;justify-content:space-between;"><div style="font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--jaune);">${r.price}€</div><button onclick="addToCart('${r.name}',${r.price},'${r.icon}')" style="background:var(--orange);color:white;border:none;padding:7px 12px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:none;">Ajouter →</button></div>`;
+      msgs.appendChild(card);
+      msgs.scrollTop = msgs.scrollHeight;
+    }, 350);
+  });
+}
+
+async function heroSend() {
+  const inp = document.getElementById('heroInput');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  addHeroMsg(msg, 'user');
+  inp.value = '';
+  heroChatHistory.push({ role: 'user', content: msg });
+
+  // Typing indicator
+  const msgs = document.getElementById('heroMsgs');
+  const t = document.createElement('div');
+  t.className = 'hc-msg bot';
+  t.innerHTML = `<div class="hc-av-sm">🤖</div><div style="display:flex;gap:4px;padding:10px 14px;background:var(--gris2);border-radius:0 8px 8px 8px;"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>`;
+  msgs.appendChild(t);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  try {
+    let bubbleEl = null;
+    const fullText = await callGroq(heroChatHistory, (partial) => {
+      if (!bubbleEl) {
+        t.remove();
+        bubbleEl = addHeroMsg('', 'bot');
+      }
+      bubbleEl.innerHTML = formatChatText(partial);
+      msgs.scrollTop = msgs.scrollHeight;
+    });
+    if (!bubbleEl) { t.remove(); addHeroMsg(fullText, 'bot'); }
+    heroChatHistory.push({ role: 'assistant', content: fullText });
+  } catch (e) {
+    t.remove();
+    if (e.message === 'no_key' || e.message === 'invalid_key') return;
+    if (e.message === 'rate_limit') {
+      addHeroMsg("Trop de messages ! Attends quelques secondes 🙏", 'bot');
+    } else {
+      addHeroMsg("Erreur : " + e.message + " — réessaie !", 'bot');
+    }
+  }
+}
+
+// ── SCROLL PROGRESS BAR ──
+window.addEventListener('scroll',()=>{
+  const pct=scrollY/(document.body.scrollHeight-window.innerHeight)*100;
+  document.getElementById('scrollBar').style.width=pct+'%';
+  document.getElementById('backTop').classList.toggle('visible',scrollY>400);
+});
+
+// ── DARK MODE ──
+function toggleDark(){
+  document.body.classList.toggle('dark');
+  const isDark=document.body.classList.contains('dark');
+  document.getElementById('darkToggle').innerHTML=isDark?'☀️ Mode clair':'🌙 Mode sombre';
+  localStorage.setItem('darkMode',isDark);
+}
+if(localStorage.getItem('darkMode')==='true') toggleDark();
+
+// ── FLASH SALE TIMER ──
+let flashSeconds=7182;
+setInterval(()=>{
+  flashSeconds=Math.max(0,flashSeconds-1);
+  const h=Math.floor(flashSeconds/3600),m=Math.floor((flashSeconds%3600)/60),s=flashSeconds%60;
+  const el=document.getElementById('flashTimer');
+  if(el) el.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+},1000);
+
+// ── LIVE VISITORS ──
+const visitorNames=['Sophie','Thomas','Camille','Inès','Alexandre','Marie','Lucas','Nadia','Pierre','Sarah'];
+const visitorLocs=['Paris 11e','Paris 9e','Boulogne','Montreuil','Paris 17e','Paris 6e','Vincennes','Paris 15e','Levallois','Paris 20e'];
+const visitorActions=['vient de commander','regarde le Focus Master','ajoute au panier','compare les kits','consulte le simulateur'];
+function showVisitor(){
+  const name=visitorNames[Math.floor(Math.random()*visitorNames.length)];
+  const loc=visitorLocs[Math.floor(Math.random()*visitorLocs.length)];
+  const action=visitorActions[Math.floor(Math.random()*visitorActions.length)];
+  const chip=document.createElement('div');chip.className='visitor-chip';
+  chip.innerHTML=`<div class="visitor-dot"></div><strong>${name} (${loc})</strong> ${action}`;
+  document.getElementById('liveVisitors').appendChild(chip);
+  setTimeout(()=>chip.remove(),4200);
+}
+setTimeout(()=>{showVisitor();setInterval(showVisitor,7000);},3000);
+
+// ── WISHLIST ──
+function toggleWish(btn,e){
+  e.stopPropagation();
+  const wished=btn.classList.toggle('wished');
+  btn.textContent=wished?'❤️':'🤍';
+  showToast(wished?'Ajouté aux favoris !':'Retiré des favoris');
+}
+
+// ── BEFORE/AFTER SLIDER ──
+(function(){
+  const slider=document.getElementById('baSlider');
+  const handle=document.getElementById('baHandle');
+  const after=document.getElementById('baAfter');
+  if(!slider||!handle) return;
+  let dragging=false;
+  handle.addEventListener('mousedown',()=>dragging=true);
+  window.addEventListener('mouseup',()=>dragging=false);
+  window.addEventListener('mousemove',e=>{
+    if(!dragging) return;
+    const rect=slider.querySelector('.ba-visual').getBoundingClientRect();
+    let pct=Math.max(5,Math.min(95,(e.clientX-rect.left)/rect.width*100));
+    handle.style.left=pct+'%';
+    after.style.clipPath=`inset(0 ${100-pct}% 0 0)`;
+    const baseDb=82,reduction=35;
+    const redPct=1-pct/100;
+    const afterDb=Math.round(baseDb-reduction*redPct);
+    document.getElementById('baAfterDb').textContent=afterDb+'dB';
+  });
+  // Touch support
+  handle.addEventListener('touchstart',()=>dragging=true,{passive:true});
+  window.addEventListener('touchend',()=>dragging=false);
+  window.addEventListener('touchmove',e=>{
+    if(!dragging) return;
+    const rect=slider.querySelector('.ba-visual').getBoundingClientRect();
+    let pct=Math.max(5,Math.min(95,(e.touches[0].clientX-rect.left)/rect.width*100));
+    handle.style.left=pct+'%';
+    after.style.clipPath=`inset(0 ${100-pct}% 0 0)`;
+  },{passive:true});
+})();
+
+// ── SOUND SIMULATOR ──
+let simBaseDb=85, simReduction=0, simT=0;
+const simCtx=document.getElementById('simCanvas').getContext('2d');
+document.getElementById('simCanvas').width=document.getElementById('simCanvas').offsetWidth*2;
+document.getElementById('simCanvas').height=160;
+function setSim(btn,env,db){
+  document.querySelectorAll('.sim-env').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  simBaseDb=db;
+  updateSimDisplay();
+}
+function setKit(btn,kit,red){
+  document.querySelectorAll('.sim-kit').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  simReduction=red;
+  updateSimDisplay();
+}
+function updateSimDisplay(){
+  const after=Math.max(simBaseDb-simReduction,20);
+  document.getElementById('simDbVal').textContent=simBaseDb;
+  document.getElementById('simDbAfter').textContent=after;
+  document.getElementById('simReduction').textContent='-'+simReduction+'dB';
+}
+(function drawSim(){
+  const canvas=document.getElementById('simCanvas');
+  const ctx=simCtx, W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const noiseAmp=(simBaseDb/100)*H*0.35;
+  const cleanAmp=((simBaseDb-simReduction)/100)*H*0.25;
+  // Noisy wave (red/orange)
+  ctx.beginPath();
+  for(let x=0;x<W;x++){
+    const noise=(Math.random()-0.5)*noiseAmp*0.4;
+    const y=H/3+Math.sin(x*0.04+simT*0.08)*noiseAmp+noise;
+    x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle='rgba(232,93,38,0.7)';ctx.lineWidth=2;ctx.stroke();
+  // Clean wave (green)
+  ctx.beginPath();
+  for(let x=0;x<W;x++){
+    const y=H*0.7+Math.sin(x*0.04+simT*0.06)*cleanAmp;
+    x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle='rgba(74,222,128,0.7)';ctx.lineWidth=2;ctx.stroke();
+  // Labels
+  ctx.fillStyle='rgba(232,93,38,0.5)';ctx.font='10px DM Sans';ctx.fillText('BRUIT AMBIANT',10,16);
+  ctx.fillStyle='rgba(74,222,128,0.5)';ctx.fillText('BRUIT RESSENTI',10,H-6);
+  simT++;requestAnimationFrame(drawSim);
+})();
+updateSimDisplay();
+
+// ── FAQ ──
+function toggleFaq(btn){
+  const item=btn.parentElement;
+  const isOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open'));
+  if(!isOpen) item.classList.add('open');
+}
+
+// ── HEALTH CALCULATOR ──
+function updateCalc(){
+  const hours=parseInt(document.getElementById('sliderHours').value);
+  const db=parseInt(document.getElementById('sliderDb').value);
+  const days=parseInt(document.getElementById('sliderDays').value);
+  document.getElementById('calcHours').textContent=hours+'h';
+  document.getElementById('calcDb').textContent=db+' dB';
+  document.getElementById('calcDays').textContent=days+'j';
+  const yearHours=hours*days*52;
+  document.getElementById('calcHoursYear').textContent=yearHours.toLocaleString()+'h';
+  let risk='Faible',saving=0;
+  if(db>80||yearHours>1500){risk='Élevé';saving=Math.round(yearHours*0.18);}
+  else if(db>70||yearHours>800){risk='Modéré';saving=Math.round(yearHours*0.09);}
+  else{risk='Faible';saving=Math.round(yearHours*0.04);}
+  document.getElementById('calcRisk').textContent=risk;
+  document.getElementById('calcSaving').textContent=saving.toLocaleString()+'€';
+}
+updateCalc();
+
+// ── WAVE CANVAS ANIMÉ dans hero-right ──
+(function(){
+  const canvas = document.getElementById('waveCanvas');
+  if(!canvas) return;
+  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0.18;display:block;';
+  const ctx = canvas.getContext('2d');
+  let W,H,t=0;
+  function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight;}
+  resize();window.addEventListener('resize',resize);
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const waves=[
+      {amp:32,freq:0.012,speed:0.018,color:'#E85D26',y:0.35},
+      {amp:22,freq:0.018,speed:0.025,color:'#F2B705',y:0.5},
+      {amp:16,freq:0.022,speed:0.014,color:'#1B6B6B',y:0.65},
+    ];
+    waves.forEach(w=>{
+      ctx.beginPath();
+      ctx.moveTo(0,H*w.y);
+      for(let x=0;x<=W;x+=3){
+        const y=H*w.y+Math.sin(x*w.freq+t*w.speed*60)*w.amp;
+        ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle=w.color;ctx.lineWidth=1.5;ctx.stroke();
+    });
+    t+=0.016;requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── DÉCO SONORE INTERACTIVE dans hero-left ──
+(function(){
+  const heroLeft = document.querySelector('.hero-left');
+  if(!heroLeft) return;
+  const cvs = document.createElement('canvas');
+  cvs.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0.07;';
+  heroLeft.appendChild(cvs);
+  const ctx=cvs.getContext('2d');
+  let W,H,t=0,mouseX=0.5,mouseY=0.5;
+  function resize(){W=cvs.width=cvs.offsetWidth;H=cvs.height=cvs.offsetHeight;}
+  resize();window.addEventListener('resize',resize);
+  heroLeft.addEventListener('mousemove',e=>{
+    const r=heroLeft.getBoundingClientRect();
+    mouseX=(e.clientX-r.left)/r.width;
+    mouseY=(e.clientY-r.top)/r.height;
+  });
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const cols=20,rows=12,gx=W/cols,gy=H/rows;
+    for(let i=0;i<cols;i++){
+      for(let j=0;j<rows;j++){
+        const dx=i/cols-mouseX, dy=j/rows-mouseY;
+        const dist=Math.sqrt(dx*dx+dy*dy);
+        const pulse=Math.sin(t*2-dist*8)*0.5+0.5;
+        const r=2+pulse*3*(1-Math.min(dist,0.5)*2);
+        ctx.beginPath();
+        ctx.arc(gx*(i+0.5),gy*(j+0.5),r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(232,93,38,${0.3+pulse*0.5})`;
+        ctx.fill();
+      }
+    }
+    t+=0.02;requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── INTRO WAVE ANIMATION ──
+(function(){
+  const c=document.getElementById('introWaveCanvas');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,280,50);
+    for(let w=0;w<3;w++){
+      ctx.beginPath();
+      for(let x=0;x<280;x++){
+        const amp=8+w*5;
+        const y=25+Math.sin(x*0.03+t*(0.06+w*0.02)+w)*amp;
+        x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle=`rgba(232,93,38,${0.7-w*0.2})`;
+      ctx.lineWidth=1.5;ctx.stroke();
+    }
+    t+=1;requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── AMBIENT SOUND PLAYER ──
+const ambCtx=new AudioContext();
+const ambNodes={};
+function createAmbient(type){
+  const bufSize=2*ambCtx.sampleRate;
+  const buf=ambCtx.createBuffer(1,bufSize,ambCtx.sampleRate);
+  const data=buf.getChannelData(0);
+  if(type==='white'){
+    for(let i=0;i<bufSize;i++)data[i]=(Math.random()*2-1);
+  } else if(type==='rain'){
+    let b=0;
+    for(let i=0;i<bufSize;i++){
+      b=b*0.99+data[i-1]*0.01||0;
+      data[i]=(Math.random()*2-1)*0.5+(i>0?data[i-1]*0.35:0);
+    }
+  } else {
+    // cafe: pink noise + occasional peaks
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for(let i=0;i<bufSize;i++){
+      const w=Math.random()*2-1;
+      b0=0.99886*b0+w*0.0555179;b1=0.99332*b1+w*0.0750759;
+      b2=0.96900*b2+w*0.1538520;b3=0.86650*b3+w*0.3104856;
+      b4=0.55000*b4+w*0.5329522;b5=-0.7616*b5-w*0.0168980;
+      data[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11;b6=w*0.115926;
+    }
+  }
+  const src=ambCtx.createBufferSource();
+  src.buffer=buf;src.loop=true;
+  const gain=ambCtx.createGain();
+  gain.gain.value=0.5;
+  src.connect(gain);gain.connect(ambCtx.destination);
+  return{src,gain};
+}
+function toggleAmbient(type,btn){
+  if(ambCtx.state==='suspended')ambCtx.resume();
+  if(ambNodes[type]&&ambNodes[type].playing){
+    ambNodes[type].src.stop();ambNodes[type].playing=false;
+    btn.textContent='▶';
+    document.getElementById('amb-'+type).classList.remove('playing');
+    document.getElementById('viz-'+type).querySelectorAll('.amb-bar').forEach(b=>b.classList.remove('active'));
+  } else {
+    if(ambNodes[type]){delete ambNodes[type];}
+    const node=createAmbient(type);
+    node.src.start();node.playing=true;
+    ambNodes[type]=node;
+    btn.textContent='⏸';
+    document.getElementById('amb-'+type).classList.add('playing');
+    document.getElementById('viz-'+type).querySelectorAll('.amb-bar').forEach(b=>b.classList.add('active'));
+  }
+}
+function setAmbientVol(type,val){
+  if(ambNodes[type])ambNodes[type].gain.gain.value=parseFloat(val);
+}
+
+// ── EQUALIZER ──
+const eqVals=[0,0,0,0,0,0,0,0];
+const eqFreqs=['63Hz','125Hz','250Hz','500Hz','1kHz','2kHz','4kHz','8kHz'];
+const eqPresets={
+  flat:[0,0,0,0,0,0,0,0],
+  bass:[8,6,4,2,0,0,0,0],
+  vocal:[-2,-2,2,6,8,6,2,-1],
+  sleep:[4,3,2,-2,-4,-6,-8,-10],
+  focus:[-2,-2,0,2,4,3,2,1],
+  antiRumble:[-12,-8,-4,0,2,2,2,2]
+};
+function updateEq(i,v){
+  eqVals[i]=parseInt(v);
+  document.getElementById('eqv-'+i).textContent=(v>0?'+':'')+v;
+  drawEqCurve();
+}
+function setEqPreset(name,btn){
+  document.querySelectorAll('.eq-preset').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const vals=eqPresets[name];
+  document.querySelectorAll('.eq-slider').forEach((s,i)=>{s.value=vals[i];updateEq(i,vals[i]);});
+}
+function drawEqCurve(){
+  const canvas=document.getElementById('eqCanvas');
+  const W=canvas.offsetWidth||800;canvas.width=W;
+  const H=80,ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,255,255,0.03)';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+  ctx.beginPath();
+  for(let x=0;x<W;x++){
+    const t=x/W;
+    let y=H/2;
+    for(let i=0;i<8;i++){
+      const center=i/7;
+      const dist=Math.abs(t-center);
+      y-=eqVals[i]*(H/28)*Math.exp(-dist*dist*30);
+    }
+    x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  const grad=ctx.createLinearGradient(0,0,W,0);
+  grad.addColorStop(0,'#E85D26');grad.addColorStop(0.5,'#F2B705');grad.addColorStop(1,'#1B6B6B');
+  ctx.strokeStyle=grad;ctx.lineWidth=2.5;ctx.stroke();
+  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();
+  const fillGrad=ctx.createLinearGradient(0,0,0,H);
+  fillGrad.addColorStop(0,'rgba(232,93,38,0.15)');fillGrad.addColorStop(1,'rgba(232,93,38,0)');
+  ctx.fillStyle=fillGrad;ctx.fill();
+}
+window.addEventListener('load',()=>{setTimeout(drawEqCurve,100);});
+window.addEventListener('resize',drawEqCurve);
+
+// ── FREQUENCY TEST ──
+const freqList=[125,250,500,1000,2000,4000,6000,8000,10000,12000,14000,16000];
+const freqLabels=['125 Hz','250 Hz','500 Hz','1 kHz','2 kHz','4 kHz','6 kHz','8 kHz','10 kHz','12 kHz','14 kHz','16 kHz'];
+const freqResults=[];
+let freqIdx=-1,freqACtx=null,freqOsc=null,freqGain=null,freqWaveT=0,freqWaveAnim=null;
+function startFreqTest(){
+  if(freqACtx)freqACtx.close();
+  freqACtx=new AudioContext();
+  freqIdx=0;freqResults.length=0;
+  document.getElementById('freqStartBtn').style.display='none';
+  document.getElementById('freqYes').style.display='inline-block';
+  document.getElementById('freqNo').style.display='inline-block';
+  playFreq(freqIdx);
+  updateFreqProgress();
+}
+function playFreq(i){
+  if(freqOsc){freqOsc.stop();freqOsc=null;}
+  const f=freqList[i];
+  freqOsc=freqACtx.createOscillator();
+  freqGain=freqACtx.createGain();
+  freqOsc.frequency.value=f;
+  freqOsc.type='sine';
+  freqGain.gain.setValueAtTime(0,freqACtx.currentTime);
+  freqGain.gain.linearRampToValueAtTime(0.2,freqACtx.currentTime+0.1);
+  freqOsc.connect(freqGain);freqGain.connect(freqACtx.destination);
+  freqOsc.start();
+  document.getElementById('freqVal').textContent=f>=1000?(f/1000)+'k':f;
+  document.getElementById('freqHzLabel').textContent=freqLabels[i];
+  document.getElementById('freqResult').textContent='Entendez-vous ce son à '+freqLabels[i]+' ?';
+  animFreqWave(f);
+}
+function animFreqWave(freq){
+  if(freqWaveAnim)cancelAnimationFrame(freqWaveAnim);
+  const c=document.getElementById('freqWaveCanvas'),ctx=c.getContext('2d');
+  function draw(){
+    ctx.clearRect(0,0,400,60);
+    ctx.beginPath();
+    for(let x=0;x<400;x++){
+      const cycles=freq/500;
+      const y=30+Math.sin((x/400)*Math.PI*2*cycles+freqWaveT)*18;
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle='rgba(242,183,5,0.8)';ctx.lineWidth=2;ctx.stroke();
+    freqWaveT+=0.08;freqWaveAnim=requestAnimationFrame(draw);
+  }
+  draw();
+}
+function freqHeard(heard){
+  freqResults.push({freq:freqList[freqIdx],heard});
+  freqIdx++;
+  updateFreqProgress();
+  if(freqIdx>=freqList.length){endFreqTest();return;}
+  playFreq(freqIdx);
+}
+function updateFreqProgress(){
+  const wrap=document.getElementById('freqProgress');
+  wrap.innerHTML='';
+  for(let i=0;i<freqList.length;i++){
+    const d=document.createElement('div');
+    d.className='freq-dot';
+    if(i<freqResults.length){d.classList.add(freqResults[i].heard?'heard':'not-heard');}
+    else if(i===freqIdx)d.classList.add('current');
+    wrap.appendChild(d);
+  }
+}
+function endFreqTest(){
+  if(freqOsc){freqOsc.stop();freqOsc=null;}
+  if(freqWaveAnim)cancelAnimationFrame(freqWaveAnim);
+  const ctx=document.getElementById('freqWaveCanvas').getContext('2d');
+  ctx.clearRect(0,0,400,60);
+  const heard=freqResults.filter(r=>r.heard);
+  const last=heard.length?heard[heard.length-1].freq:0;
+  document.getElementById('freqVal').textContent='✓';
+  document.getElementById('freqHzLabel').textContent='Test terminé';
+  document.getElementById('freqYes').style.display='none';
+  document.getElementById('freqNo').style.display='none';
+  document.getElementById('freqStartBtn').style.display='inline-block';
+  document.getElementById('freqStartBtn').textContent='🔄 Refaire le test';
+  let msg='',color='#4ade80';
+  if(last>=12000){msg='Excellente audition ! Vous entendez jusqu\'à '+last/1000+'kHz. Protégez-la avec QuietKit.';}
+  else if(last>=8000){msg='Bonne audition. Légère perte en haute fréquence possible. Préventif recommandé.';color='#F2B705';}
+  else if(last>=4000){msg='Audition modérée. Des dommages sont possibles, surtout si vous êtes exposé au bruit.';color='#F2B705';}
+  else{msg='Audition réduite détectée. Consultez un professionnel et protégez ce qui reste.';color='#C0392B';}
+  document.getElementById('freqResult').innerHTML=`<span style="color:${color}">${msg}</span>`;
+}
+
+// ── MICROPHONE dB METER ──
+let micStream=null,micAnalyser=null,micAnimFrame=null,micHistory=[];
+function startMicMeter(){
+  if(micStream){
+    micStream.getTracks().forEach(t=>t.stop());
+    micStream=null;cancelAnimationFrame(micAnimFrame);
+    document.getElementById('micStartBtn').textContent='🎤 Activer le micro';
+    document.getElementById('micStatus').textContent='Cliquez pour activer le micro';
+    document.getElementById('micLevel').textContent='— ';
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    micStream=stream;
+    const actx=new AudioContext();
+    const src=actx.createMediaStreamSource(stream);
+    micAnalyser=actx.createAnalyser();
+    micAnalyser.fftSize=2048;
+    src.connect(micAnalyser);
+    document.getElementById('micStartBtn').textContent='⏹ Arrêter';
+    document.getElementById('micStatus').textContent='Mesure en cours...';
+    const data=new Uint8Array(micAnalyser.frequencyBinCount);
+    function tick(){
+      micAnalyser.getByteFrequencyData(data);
+      const rms=Math.sqrt(data.reduce((s,v)=>s+v*v,0)/data.length);
+      const db=Math.round(20*Math.log10(rms/128+0.001)+80);
+      const clamped=Math.max(30,Math.min(100,db));
+      const el=document.getElementById('micLevel');
+      el.textContent=clamped+' ';
+      el.className='mic-level '+(clamped<60?'safe':clamped<75?'moderate':'danger');
+      document.getElementById('micBarFill').style.width=((clamped-30)/70*100)+'%';
+      document.getElementById('micStatus').textContent=clamped<60?'Environnement calme 🟢':clamped<75?'Niveau modéré 🟡':'Niveau élevé — protégez-vous ! 🔴';
+      micHistory.push(clamped);if(micHistory.length>40)micHistory.shift();
+      const wrap=document.getElementById('micHistory');
+      wrap.innerHTML='';
+      micHistory.forEach(v=>{const b=document.createElement('div');b.className='mic-hist-bar';b.style.height=((v-30)/70*48)+'px';b.style.background=v<60?'#4ade80':v<75?'#F2B705':'#C0392B';wrap.appendChild(b);});
+      micAnimFrame=requestAnimationFrame(tick);
+    }
+    tick();
+  }).catch(()=>{
+    document.getElementById('micStatus').textContent='Accès micro refusé. Vérifiez vos permissions.';
+  });
+}
+
+// ── CURSOR SECTION VARIANTS ──
+const sectionCursors={
+  'ambient':'cursor-wave','equalizer':'cursor-wave','freqtest':'cursor-wave',
+  'micmeter':'cursor-wave','kits':'cursor-headphone','quiz':'cursor-headphone',
+  'simulator':'cursor-mute'
+};
+const sectionEls={};
+Object.keys(sectionCursors).forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)sectionEls[id]=el;
+});
+const cursorObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id=e.target.id;
+      document.body.className=document.body.className.replace(/cursor-\w+/g,'').trim();
+      document.body.classList.add(sectionCursors[id]||'');
+    }
+  });
+},{threshold:0.3});
+Object.values(sectionEls).forEach(el=>cursorObs.observe(el));
+
+// ── PARTICLE EXPLOSION ON SCROLL ──
+const pCanvas=document.getElementById('particleCanvas');
+const pCtx=pCanvas.getContext('2d');
+let particles=[];
+function resizePC(){pCanvas.width=window.innerWidth;pCanvas.height=window.innerHeight;}
+resizePC();window.addEventListener('resize',resizePC);
+function spawnParticles(x,y){
+  for(let i=0;i<18;i++){
+    const angle=Math.random()*Math.PI*2;
+    const speed=1+Math.random()*4;
+    particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:1,r:2+Math.random()*4,
+      color:['#E85D26','#F2B705','#1B6B6B','#ffffff'][Math.floor(Math.random()*4)]});
+  }
+}
+let lastScrollY=0;
+window.addEventListener('scroll',()=>{
+  const dy=Math.abs(window.scrollY-lastScrollY);
+  if(dy>80){spawnParticles(window.innerWidth/2,window.innerHeight/2);lastScrollY=window.scrollY;}
+});
+(function animParticles(){
+  pCtx.clearRect(0,0,pCanvas.width,pCanvas.height);
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=0.08;p.life-=0.02;p.vx*=0.98;
+    pCtx.globalAlpha=p.life;pCtx.fillStyle=p.color;
+    pCtx.beginPath();pCtx.arc(p.x,p.y,p.r,0,Math.PI*2);pCtx.fill();
+  });
+  pCtx.globalAlpha=1;
+  requestAnimationFrame(animParticles);
+})();
+
+// ── EASTER EGG : type "silence" ──
+let eggBuffer='';
+document.addEventListener('keydown',e=>{
+  eggBuffer=(eggBuffer+e.key).slice(-7);
+  if(eggBuffer.toLowerCase()==='silence'){
+    document.getElementById('silenceEgg').classList.add('active');
+    eggBuffer='';
+  }
+});
+
+// ── DELIVERY ESTIMATE ──
+function updateDelivery(){
+  const now=new Date();
+  const h=now.getHours();
+  const msg=h<14?'Commandez avant 14h → livré demain ✅':'Commandez maintenant → livré après-demain 📦';
+  ['focus','transit','room','aio'].forEach(k=>{
+    const el=document.getElementById('delivery-msg-'+k);
+    if(el)el.textContent=msg;
+  });
+}
+updateDelivery();
+
+// ── VIEW BADGES (simulated live) ──
+const viewCounts={focus:47,transit:31,room:58,allinone:124};
+setInterval(()=>{
+  Object.keys(viewCounts).forEach(k=>{
+    if(Math.random()<0.3){
+      viewCounts[k]+=Math.floor(Math.random()*3);
+      const el=document.getElementById('views-'+k);
+      if(el)el.textContent=viewCounts[k];
+    }
+  });
+},5000);
+
+// ── LOYALTY POINTS ──
+let loyaltyPts=0;
+function addLoyaltyPts(pts){
+  loyaltyPts+=pts;
+  document.getElementById('loyaltyPts').textContent=loyaltyPts;
+  const pct=Math.min(100,(loyaltyPts/250)*100);
+  document.getElementById('loyaltyBarFill').style.width=pct+'%';
+  const remaining=Math.max(0,250-loyaltyPts);
+  document.getElementById('loyaltyNext').textContent=remaining>0?remaining+' pts pour une réduction -5€':'🎉 Réduction -5€ disponible !';
+  document.getElementById('loyaltyWidget').classList.add('open');
+  setTimeout(()=>document.getElementById('loyaltyWidget').classList.remove('open'),4000);
+}
+// Hook into addToCart to add loyalty
+const _origAddToCart=window.addToCart;
+window.addToCart=function(name,price,icon){
+  if(_origAddToCart)_origAddToCart(name,price,icon);
+  addLoyaltyPts(Math.round(price*1.5));
+};
+
+// ── SHARE MODAL ──
+function openShareModal(name,price){
+  document.getElementById('shareKitName').textContent=name;
+  document.getElementById('shareKitPrice').textContent=price+'€ · Livraison gratuite Paris';
+  const slug=name.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+  document.getElementById('shareLinkBox').textContent='https://quietkit.fr/kit?ref=share&k='+slug;
+  document.getElementById('shareModal').classList.add('open');
+}
+function copyShareLink(){
+  const txt=document.getElementById('shareLinkBox').textContent;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const btn=document.querySelector('.share-copy-btn');
+    btn.textContent='✅ Lien copié !';
+    setTimeout(()=>btn.textContent='📋 Copier le lien',2000);
+  });
+}
+
+// ── BUNDLE ADD ──
+function addBundle(kit1,kit2,bundlePrice){
+  if(typeof addToCart==='function'){
+    // Add single bundle entry
+    const cartItems=document.getElementById('cartItemsWrap');
+    const empty=cartItems.querySelector('.cart-empty');
+    if(empty)empty.remove();
+    const item=document.createElement('div');
+    item.className='cart-item';
+    item.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:12px;background:rgba(0,0,0,0.04);margin-bottom:8px;"><span style="font-size:20px">📦</span><div style="flex:1"><div style="font-size:13px;font-weight:600">${kit1} + ${kit2}</div><div style="font-size:11px;opacity:0.5;">Bundle économique</div></div><div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--orange)">${bundlePrice}€</div></div>`;
+    cartItems.appendChild(item);
+    const cf=document.getElementById('cartFoot');
+    if(cf){cf.style.display='block';document.getElementById('cartTotal').textContent=bundlePrice+'€';}
+    document.getElementById('cartDrawer')&&openCart();
+    addLoyaltyPts(Math.round(bundlePrice*1.5));
+  }
+}
+
+// ── GESTION CLÉ API ──
+function showApiKeyModal() {
+  document.getElementById('apiKeyModal').classList.remove('hidden');
+}
+function saveApiKey() {
+  const key = document.getElementById('apikeyInput').value.trim();
+  const errEl = document.getElementById('apikeyError');
+  const okEl = document.getElementById('apikeySuccess');
+  errEl.style.display = 'none';
+  okEl.style.display = 'none';
+  if (!key.startsWith('gsk_')) {
+    errEl.style.display = 'block';
+    return;
+  }
+  localStorage.setItem('qk_api_key', key);
+  okEl.style.display = 'block';
+  setTimeout(() => document.getElementById('apiKeyModal').classList.add('hidden'), 1200);
+}
+function skipApiKey() {
+  localStorage.setItem('qk_skip_api', '1');
+  document.getElementById('apiKeyModal').classList.add('hidden');
+}
+function resetApiKey() {
+  localStorage.removeItem('qk_api_key');
+  localStorage.removeItem('qk_skip_api');
+  document.getElementById('apikeyInput').value = '';
+  document.getElementById('apikeyError').style.display = 'none';
+  document.getElementById('apikeySuccess').style.display = 'none';
+  showApiKeyModal();
+}
+// Affiche le modal après l'intro si pas de clé configurée
+if (false) { // Groq intégré, pas besoin de clé utilisateur
+  setTimeout(() => showApiKeyModal(), 2800);
+}
+</script>
+</body>
+</html>
